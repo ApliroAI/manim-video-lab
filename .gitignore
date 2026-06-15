@@ -1,0 +1,6 @@
+.DS_Store
+.tmp-manim-smoke/
+review-frames/
+media/
+__pycache__/
+*.pyc

@@ -1,0 +1,219 @@
+# Manim Video Lab
+
+Production pipeline for mathematical and technical animations using [Manim Community Edition](https://www.manim.community/).
+
+This skill is Docker-first so users do not need to install Manim, LaTeX, or ffmpeg directly on their machine. Setup builds a small local image, `manim-video-runtime:v0.20.1`, from the pinned official `manimcommunity/manim:v0.20.1` base plus ffmpeg, then writes outputs back into the project directory.
+
+## Attribution
+
+This project is built with gratitude for Manim, the open-source mathematical animation engine originally written by [Grant Sanderson](https://github.com/3b1b/manim) and now maintained by the [Manim Community](https://www.manim.community/). It is an independent helper skill for agent workflows and is not affiliated with or endorsed by Grant Sanderson, 3Blue1Brown, or the Manim Community.
+
+## Maintainer
+
+Created and maintained by [Rakesh Sahni](https://x.com/rakeshsahni_).
+
+For bugs and feature requests, please open a GitHub issue. For quick questions, suggestions, or feedback, you can also reach me on X.
+
+## What It Does
+
+Creates 3Blue1Brown-style animated videos from text prompts. The agent handles creative planning, Python scene generation, rendering, scene stitching, and iterative refinement.
+
+For ambitious output, the skill uses a director-packet workflow before coding: extract the core insight, object/symbol ledgers, beat graph, layout zones, focus handoffs, camera purpose, pacing, payoff frame, and pre-code gates. This is the main quality layer that keeps outputs from becoming generic slide-like Manim scenes.
+
+Use cases:
+
+- Concept explainers: "Explain how neural networks learn"
+- Equation derivations: "Animate the proof of the Pythagorean theorem"
+- Algorithm visualizations: "Show how quicksort works step by step"
+- Data stories: "Animate our before/after performance metrics"
+- Architecture diagrams: "Show our microservice architecture building up"
+
+## Install The Skill
+
+This is an Agent Skills package, not a Codex-only package. The portable core is `SKILL.md` plus bundled `scripts/` and `references/`. The `agents/openai.yaml` file is optional OpenAI/Codex UI metadata; other tools can ignore it.
+
+Keep the folder intact:
+
+```text
+manim-video/
+  Dockerfile
+  SKILL.md
+  scripts/      # Bash and PowerShell Docker wrappers
+  references/
+  agents/
+```
+
+Install the folder as `manim-video` so it matches `name: manim-video` in `SKILL.md`. If you clone a repository with another folder name, rename it when copying into a skills directory.
+
+Recommended cross-client install path:
+
+```bash
+mkdir -p .agents/skills
+cp -R /path/to/manim-video .agents/skills/manim-video
+```
+
+User-level cross-client install path:
+
+```bash
+mkdir -p ~/.agents/skills
+cp -R /path/to/manim-video ~/.agents/skills/manim-video
+```
+
+Tool-specific paths:
+
+```bash
+# Claude Code, project-level
+mkdir -p .claude/skills
+cp -R /path/to/manim-video .claude/skills/manim-video
+
+# Claude Code, personal
+mkdir -p ~/.claude/skills
+cp -R /path/to/manim-video ~/.claude/skills/manim-video
+
+# Codex, personal
+mkdir -p "${CODEX_HOME:-$HOME/.codex}/skills"
+cp -R /path/to/manim-video "${CODEX_HOME:-$HOME/.codex}/skills/manim-video"
+```
+
+For Antigravity, OpenCode, VS Code/Copilot, Goose, Amp, and other Agent Skills-compatible tools, prefer `.agents/skills/manim-video/` when the tool scans it. If a tool uses its own skills directory, copy the same folder there. No content changes are needed.
+
+Quick layout after project-level shared install:
+
+```text
+your-project/
+  .agents/
+    skills/
+      manim-video/
+        SKILL.md
+        scripts/
+        references/
+```
+
+## Setup
+
+Install Docker Desktop or Docker Engine, then run:
+
+macOS, Linux, WSL, or Git Bash:
+
+```bash
+cd /path/to/manim-video
+bash scripts/setup.sh
+```
+
+Windows PowerShell:
+
+```powershell
+cd C:\path\to\manim-video
+.\scripts\setup.ps1
+```
+
+The setup script checks Docker, builds `manim-video-runtime:v0.20.1` if needed, and verifies Manim, ffmpeg, and LaTeX inside the container.
+
+## Render
+
+From a Manim project directory:
+
+macOS, Linux, WSL, or Git Bash:
+
+```bash
+/path/to/manim-video/scripts/manim.sh -ql script.py SceneName
+```
+
+Windows PowerShell:
+
+```powershell
+& "C:\path\to\manim-video\scripts\manim.ps1" -ql script.py SceneName
+```
+
+Production render:
+
+```bash
+/path/to/manim-video/scripts/manim.sh -qh script.py SceneName
+```
+
+Stitch scenes:
+
+```bash
+/path/to/manim-video/scripts/ffmpeg.sh -y -f concat -safe 0 -i concat.txt -c copy final.mp4
+```
+
+Windows PowerShell:
+
+```powershell
+& "C:\path\to\manim-video\scripts\ffmpeg.ps1" -y -f concat -safe 0 -i concat.txt -c copy final.mp4
+```
+
+Useful overrides:
+
+```bash
+MANIM_DOCKER_IMAGE=your-custom-image /path/to/manim-video/scripts/manim.sh -ql script.py SceneName
+MANIM_BASE_IMAGE=manimcommunity/manim:stable bash /path/to/manim-video/scripts/setup.sh --rebuild
+MANIM_PROJECT_DIR=/path/to/project /path/to/manim-video/scripts/manim.sh -ql script.py SceneName
+```
+
+Windows PowerShell overrides:
+
+```powershell
+$env:MANIM_DOCKER_IMAGE = "your-custom-image"
+& "C:\path\to\manim-video\scripts\manim.ps1" -ql script.py SceneName
+
+$env:MANIM_BASE_IMAGE = "manimcommunity/manim:stable"
+& "C:\path\to\manim-video\scripts\setup.ps1" -Rebuild
+
+$env:MANIM_PROJECT_DIR = "C:\path\to\project"
+& "C:\path\to\manim-video\scripts\manim.ps1" -ql script.py SceneName
+```
+
+## Smoke Test
+
+macOS, Linux, WSL, or Git Bash:
+
+```bash
+mkdir -p /tmp/manim-smoke
+cd /tmp/manim-smoke
+cat > script.py <<'PY'
+from manim import *
+
+class HelloManim(Scene):
+    def construct(self):
+        self.camera.background_color = "#1C1C1C"
+        title = Text("Manim works", font_size=48, color=BLUE)
+        self.play(Write(title))
+        self.wait(1)
+PY
+
+/path/to/manim-video/scripts/manim.sh -ql script.py HelloManim
+```
+
+Windows PowerShell:
+
+```powershell
+$SmokeDir = Join-Path $env:TEMP "manim-smoke"
+mkdir $SmokeDir -Force
+cd $SmokeDir
+@'
+from manim import *
+
+class HelloManim(Scene):
+    def construct(self):
+        self.camera.background_color = "#1C1C1C"
+        title = Text("Manim works", font_size=48, color=BLUE)
+        self.play(Write(title))
+        self.wait(1)
+'@ | Set-Content script.py
+
+& "C:\path\to\manim-video\scripts\manim.ps1" -ql script.py HelloManim
+```
+
+The output appears under `media/videos/script/480p15/HelloManim.mp4`.
+
+## Notes
+
+- The default runtime image is `manim-video-runtime:v0.20.1`, built from `manimcommunity/manim:v0.20.1` plus ffmpeg for reproducible open-source support.
+- Set `MANIM_BASE_IMAGE=manimcommunity/manim:stable` and run `scripts/setup.sh --rebuild` or `scripts\setup.ps1 -Rebuild` to rebuild the local runtime from the latest Manim release.
+- Set `MANIM_DOCKER_IMAGE=your-custom-image` to skip the local image and use a fully custom runtime.
+- Supported host path is intentionally small: Docker Desktop/Engine plus Bash or PowerShell. Python, Manim, LaTeX, and ffmpeg do not need host installs.
+- Docker preview/file-browser flags such as `-p` and `-f` are not useful inside the container.
+- The official Manim base includes TeX Live but not a standalone ffmpeg binary, so this skill's Dockerfile installs ffmpeg. For extra LaTeX packages or Python plugins, extend the Dockerfile or set `MANIM_DOCKER_IMAGE`.
+
+Official Docker docs: https://docs.manim.community/en/stable/installation/docker.html
