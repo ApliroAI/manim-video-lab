@@ -21,7 +21,7 @@ This is educational cinema. Every frame teaches. Every animation reveals structu
 
 **Geometry before algebra.** Show the shape first, the equation second. Visual memory encodes faster than symbolic memory. When the viewer sees the geometric pattern before the formula, the equation feels earned.
 
-**First-render excellence is non-negotiable.** The output must be visually clear and aesthetically cohesive without revision rounds. If something looks cluttered, poorly timed, or like "AI-generated slides," it is wrong.
+**Design for first-render excellence.** The draft should be visually clear and aesthetically cohesive before review. Use the bounded review loop to verify rendered evidence and make targeted fixes, not to rescue vague planning.
 
 **Opacity layering directs attention.** Never show everything at full brightness. Primary elements at 1.0, contextual elements at 0.4, structural elements (axes, grids) at 0.15. The brain processes visual salience in layers.
 
@@ -29,7 +29,7 @@ This is educational cinema. Every frame teaches. Every animation reveals structu
 
 **Cohesive visual language.** All scenes share a color palette, consistent typography sizing, matching animation speeds. A technically correct video where every scene uses random different colors is an aesthetic failure.
 
-For premium, dynamic, research-teaser-style output, read `references/director-packet.md` before coding. Then use `references/cinematic-directing.md` and choose a scene architecture from `references/source-backed-patterns.md`. Together they define the directing contract, stable scaffolds, semantic beats, protected overlays, attention handoffs, live dependency motion, and final hero landings.
+For premium, dynamic, research-teaser-style output, read `references/director-packet.md` before coding, then run `references/preflight-gates.md`. Use `references/cinematic-directing.md`, choose a scene architecture from `references/source-backed-patterns.md`, and apply `references/codegen-craft.md` while writing Manim code. Together they define the directing contract, stable scaffolds, semantic beats, protected overlays, attention handoffs, live dependency motion, source anchors, deterministic gates, implementation craft, and final hero landings.
 
 ## Prerequisites
 
@@ -120,8 +120,8 @@ PLAN --> GATE --> CODE --> RENDER --> STITCH --> AUDIO (optional) --> REVIEW
 ```
 
 1. **PLAN** — Write `plan.md` with narrative arc, scene list, visual elements, color palette, voiceover script, and a director packet for complex scenes
-2. **GATE** — For ambitious output, run the pre-code gates in `references/director-packet.md`; fix `plan.md` before coding if gates fail
-3. **CODE** — Write `script.py` with one class per scene, each independently renderable
+2. **GATE** — For ambitious output, run the contract, prompt-preservation, LMIR, operator, camera/pacing, assertion, and source-anchor gates in `references/preflight-gates.md`; fix `plan.md` before coding if gates fail
+3. **CODE** — Write `script.py` with one class per scene, each independently renderable and source-anchored to the packet; for premium scenes, apply `references/codegen-craft.md`
 4. **RENDER** — `/path/to/manim-video/scripts/manim.sh -ql script.py Scene1 Scene2 ...` or `scripts\manim.ps1 -ql script.py Scene1 Scene2 ...` for draft, `-qh` for production
 5. **STITCH** — `/path/to/manim-video/scripts/ffmpeg.sh` or `scripts\ffmpeg.ps1` concat of scene clips into `final.mp4`
 6. **AUDIO** (optional) — Add voiceover and/or background music via the ffmpeg wrapper. See `references/rendering.md`
@@ -197,7 +197,7 @@ Never use identical config for all scenes. For each scene:
 
 ### Step 1: Plan (plan.md)
 
-Before any code, write `plan.md`. See `references/scene-planning.md` for the comprehensive template. For ambitious or "world-class" animations, also use `references/director-packet.md`, `references/cinematic-directing.md`, and `references/source-backed-patterns.md`; define a beat list with focus, mechanism, camera, memory, landing, selected pattern stack, and pre-code gate results for each complex scene.
+Before any code, write `plan.md`. See `references/scene-planning.md` for the comprehensive template. For ambitious or "world-class" animations, also use `references/director-packet.md`, `references/preflight-gates.md`, `references/cinematic-directing.md`, `references/source-backed-patterns.md`, and `references/codegen-craft.md`; define a beat list with focus, mechanism, camera, memory, landing, selected pattern stack, source anchor requirements, and pre-code gate results for each complex scene.
 
 ### Step 2: Code (script.py)
 
@@ -226,7 +226,7 @@ Key patterns:
 - **Subtitles** on every animation: `self.add_subcaption("text", duration=N)` or `subcaption="text"` on `self.play()`
 - **Shared color constants** at file top for cross-scene consistency
 - **`self.camera.background_color`** set in every scene
-- **Clean exits** — FadeOut all mobjects at scene end: `self.play(FadeOut(Group(*self.mobjects)))`
+- **Clean exits** — FadeOut all mobjects at scene end only: `self.play(FadeOut(Group(*self.mobjects)))`. Do not use full-board resets between semantic beats unless the director packet declares a semantic reset.
 
 ### Step 3: Render
 
@@ -300,8 +300,10 @@ Always iterate at `-ql`. Only render `-qh` for final output.
 | `references/camera-and-3d.md` | MovingCameraScene, ThreeDScene, 3D surfaces, camera control |
 | `references/scene-planning.md` | Narrative arcs, layout templates, scene transitions, planning template |
 | `references/director-packet.md` | Portable Text2Animation-style directing packet: ledgers, beat graph, layout/motion IR, gates, repair rules |
+| `references/preflight-gates.md` | Production-derived contract, prompt-preservation, source-anchor, direction-execution, assertion, visual-audit, and review gates |
+| `references/codegen-craft.md` | Prompt-derived implementation playbook: key-map morphs, lagged reveals, attention baton, contract pacing, groups, live drivers, protected lanes, source anchors |
 | `references/cinematic-directing.md` | Premium directing rules: semantic beats, camera grammar, memory rail, protected overlays, hero landing |
-| `references/source-backed-patterns.md` | Source-backed scene architecture selector: derivative, simulation, pipeline, derivation, comparison, proof, and 3D patterns |
+| `references/source-backed-patterns.md` | Source-backed scene architecture selector: derivative, simulation, pipeline, derivation, comparison, proof, dual-space, recursive/state-space, and 3D patterns |
 | `references/review-loop.md` | Model-assisted post-render feedback loop with direct video review and ffmpeg frame extraction fallback |
 | `references/rendering.md` | CLI reference, quality presets, ffmpeg, voiceover workflow, GIF export |
 | `references/troubleshooting.md` | LaTeX errors, animation errors, common mistakes, debugging |

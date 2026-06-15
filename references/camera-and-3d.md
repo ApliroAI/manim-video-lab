@@ -56,10 +56,12 @@ self.begin_ambient_camera_rotation(rate=0.2)
 sphere = Sphere(radius=1).set_color(BLUE).set_opacity(0.7)
 cube = Cube(side_length=2, fill_color=GREEN, fill_opacity=0.5)
 arrow = Arrow3D(start=ORIGIN, end=[2, 1, 1], color=RED)
-# 2D text facing camera:
+# Fixed overlay text in a ThreeDScene camera move:
 label = Text("Label", font_size=30)
 self.add_fixed_in_frame_mobjects(label)
 ```
+
+`add_fixed_in_frame_mobjects(...)` is a `ThreeDScene` method. In a plain `Scene` or `MovingCameraScene`, keep labels readable with stable `to_edge` / `to_corner` lanes instead of calling this method.
 
 ### Parametric Curves
 

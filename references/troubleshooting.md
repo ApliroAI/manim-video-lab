@@ -108,7 +108,8 @@ mob.resume_updating()
 
 **Render-time Manim CE traps**:
 
-- Do not use `TransformMatchingTex(key_map=...)`; use `ReplacementTransform`, `TransformMatchingShapes`, or simpler grouped transforms.
+- Use `TransformMatchingTex(key_map=...)` only when the mapped terms are isolated as separate `MathTex` arguments, double-braced LaTeX parts, or `substrings_to_isolate` entries. If tokens are not isolated or structures are incompatible, use `FadeTransform`, `ReplacementTransform`, `TransformMatchingShapes`, or a manual grouped transform.
+- Do not use unsupported `TransformMatchingTex(matched_keys=...)`; Manim CE exposes `key_map`, `transform_mismatches`, and `fade_transform_mismatches`.
 - Do not use `GrowArrow` on `CurvedArrow`; use `Create`.
 - Do not use `GlowDot`, `RadialGradient`, or `LinearGradient`; these are not reliable in Manim CE.
 - Do not pass raw hex strings to `interpolate_color`; wrap with `ManimColor(...)`.

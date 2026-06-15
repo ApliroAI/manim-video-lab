@@ -6,7 +6,8 @@ Default loop budget:
 
 1. Run one review pass for every non-trivial video.
 2. Run a second pass only if the first pass found concrete issues.
-3. Stop after the second pass unless the user explicitly asks for more iteration.
+3. Accept only after the latest code has been rerendered and reviewed.
+4. Stop after the second pass unless the user explicitly asks for more iteration.
 
 ## Review Modes
 
@@ -81,6 +82,23 @@ Windows PowerShell:
 Remove-Item -Recurse -Force review-frames
 ```
 
+## Deterministic Visual Audit
+
+Before asking for subjective review, scan for objective visual smells. These checks can be done by watching the video, reviewing extracted frames, or using ffmpeg-generated contact sheets.
+
+Flag concrete issues:
+
+- **Sparse or underfilled frame**: the main visual occupies too little screen area.
+- **Near-empty frame**: important sampled frames are almost blank.
+- **No hero frame**: no final or climax frame feels screenshot-worthy.
+- **Edge-content risk**: important text, labels, formulas, or objects sit too close to the frame boundary.
+- **Low contrast**: active foreground does not separate from background.
+- **Static clip**: a supposedly dynamic beat has almost no visible motion.
+- **Long static hold**: the video holds without a pedagogical reason.
+- **Crowded focal layer**: more than one object appears to own attention.
+
+Map every issue to a packet field when a director packet exists: beat, focus, camera, pacing, zone, object rail, overlay, assertion, or payoff. Then patch the smallest field or code block that fixes it.
+
 ## Revision Rules
 
 When feedback says REVISE:
@@ -91,7 +109,8 @@ When feedback says REVISE:
 4. Re-render the smallest affected scene first at `-ql` or `-qm`.
 5. Re-stitch only after affected scenes pass.
 6. Run one more review pass.
-7. Stop when feedback is PASS or only subjective preferences remain.
+7. Do not accept the fixed code until the rerendered output has been reviewed.
+8. Stop when feedback is PASS or only subjective preferences remain.
 
 Do not rewrite the whole animation because one label overlaps. Local fixes preserve the original concept and reduce new regressions.
 

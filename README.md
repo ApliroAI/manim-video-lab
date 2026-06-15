@@ -18,7 +18,15 @@ For bugs and feature requests, please open a GitHub issue. For quick questions, 
 
 Creates 3Blue1Brown-style animated videos from text prompts. The agent handles creative planning, Python scene generation, rendering, scene stitching, and iterative refinement.
 
-For ambitious output, the skill uses a director-packet workflow before coding: extract the core insight, object/symbol ledgers, beat graph, layout zones, focus handoffs, camera purpose, pacing, payoff frame, and pre-code gates. This is the main quality layer that keeps outputs from becoming generic slide-like Manim scenes.
+For ambitious output, the skill uses a director-packet workflow before coding: extract the core insight, prompt objects, object/symbol ledgers, beat graph, layout zones, focus handoffs, camera purpose, pacing, payoff frame, source anchors, and preflight gates. This is the main quality layer that keeps outputs from becoming generic slide-like Manim scenes.
+
+Key quality references:
+
+- `references/director-packet.md` - portable Text2Animation-style directing contract.
+- `references/preflight-gates.md` - contract, prompt-preservation, LMIR, operator, source-anchor, direction-execution, assertion, visual-audit, and review gates.
+- `references/source-backed-patterns.md` - distilled Manim pattern atlas: stable scaffolds, live drivers, inspectors, memory rails, dual-space stages, state-space zooms, and template selection.
+- `references/codegen-craft.md` - current-Manim implementation guardrails for token-safe morphs, rate functions, live dependencies, stable inspectors, protected lanes, and source anchors.
+- `references/review-loop.md` - direct video review or Docker/ffmpeg frame extraction fallback with bounded repair passes.
 
 Use cases:
 

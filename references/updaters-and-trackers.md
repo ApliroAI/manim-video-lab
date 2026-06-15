@@ -179,15 +179,26 @@ self.wait(5)  # gear rotates for 5 seconds
 
 ```python
 tracker = ValueTracker(0)
-graph = axes.plot(np.sin, x_range=[0, 2*PI], color=PRIMARY)
+def f(x):
+    return np.sin(x)
+
+graph = axes.plot(f, x_range=[0, 2*PI], color=PRIMARY)
 dot = always_redraw(lambda: Dot(
-    axes.c2p(tracker.get_value(), np.sin(tracker.get_value())),
+    axes.c2p(tracker.get_value(), f(tracker.get_value())),
     color=YELLOW
 ))
-tangent = always_redraw(lambda: axes.get_secant_slope_group(
-    x=tracker.get_value(), graph=graph, dx=0.01,
-    secant_line_color=HIGHLIGHT, secant_line_length=3
-))
+
+def make_tangent_line():
+    x = tracker.get_value()
+    dx = 0.01
+    p1 = axes.c2p(x, f(x))
+    p2 = axes.c2p(x + dx, f(x + dx))
+    line = Line(p1, p2, color=HIGHLIGHT, stroke_width=5)
+    line.set_length(3)
+    line.move_to(p1)
+    return line
+
+tangent = always_redraw(make_tangent_line)
 
 self.add(graph, dot, tangent)
 self.play(tracker.animate.set_value(2*PI), run_time=6, rate_func=linear)

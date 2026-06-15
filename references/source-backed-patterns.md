@@ -7,11 +7,35 @@ The strongest Manim scenes usually do not come from many effects. They come from
 - one stable scaffold
 - one active driver
 - one live dependency layer
+- one protected inspector or explanation lane
 - one attention gate
 - one continuity transform
+- one memory rail when previous context matters
 - one readable landing
 
 Choose the closest pattern stack below before coding. Do not combine every pattern in one scene.
+
+## Pattern Atlas Defaults
+
+For number-heavy, proof-heavy, graph-heavy, or compiler/algorithm scenes, start with this minimum stack:
+
+1. Stable scaffold: `Axes`, `NumberLine`, table, matrix board, pipeline graph, derivation stack, or state map.
+2. Driver state: one `ValueTracker`, simulation clock, routed packet, active code line, or focused proof row.
+3. Live dependency layer: probe, connector, readout, brace, trace, active edge, or formula slot tied to the driver.
+4. Protected inspector: stable `DecimalNumber`, status strip, active invariant, formula lane, or code/math sidecar.
+5. Attention gate: dim, spotlight, brace, underline, focus cue, or active-line highlight.
+6. Continuity transform: `TransformMatchingTex`, `TransformFromCopy`, local replacement, or stable side-by-side comparison.
+7. Read hold: a deliberate pause after each semantic landing.
+
+Decide these before coding:
+
+- precision policy for numeric values
+- exact vs approximate display policy
+- semantic color map
+- memory rail or parked-context policy
+- final hero frame
+
+If a scene feels weak, repair in this order: stabilize the scaffold, reduce competing active objects, create one driver, attach labels/readouts to live objects, delay formulas until the visual dependency is clear, justify or remove camera motion, then park old context instead of deleting it.
 
 ## Repeated High-Signal Primitives
 
@@ -24,7 +48,7 @@ Mature Manim projects repeatedly lean on these primitives:
 - `self.camera.frame` for semantic inspection, not decorative zoom
 - `TransformMatchingTex` and `TransformFromCopy` for preserving identity
 - `MoveAlongPath`, `ShowPassingFlash`, and `TracedPath` for routes and history
-- `add_fixed_in_frame_mobjects(...)` for protected HUD/caption layers in camera scenes
+- `add_fixed_in_frame_mobjects(...)` for protected HUD/caption layers in `ThreeDScene` camera moves
 
 These primitives are only valuable when attached to a clear beat.
 
@@ -133,20 +157,23 @@ Stack:
 1. Stable node/box topology.
 2. Arrows or paths laid down before traffic starts.
 3. Packets/tokens route with `MoveAlongPath`.
-4. `ShowPassingFlash` or highlighted edges show active flow.
-5. Inspector lane reports current operation, invariant, or bottleneck.
-6. Final route or comparison is visible at the landing.
+4. `ShowPassingFlash`, highlighted edges, or active code-line highlight shows the current operation.
+5. Inspector lane reports current operation, invariant, bottleneck, state, or compiler artifact.
+6. Code/math sidecar cross-links the active line to the visible diagram state when code is part of the explanation.
+7. Final route or comparison is visible at the landing.
 
 Do:
 
 - establish topology first, then animate flow
 - make each packet mean something with color or label
 - spotlight bottlenecks and invariants
+- keep code, state, and diagram in one stable stage when all three matter
 
 Avoid:
 
 - hiding the graph while a packet moves
 - moving many unrelated packets without an active focus
+- showing code as decoration with no live diagram effect
 
 ## Pattern 6: Before / After Evidence
 
@@ -210,7 +237,7 @@ Stack:
 
 Do:
 
-- use `add_fixed_in_frame_mobjects(...)` for HUD elements
+- use `ThreeDScene.add_fixed_in_frame_mobjects(...)` for HUD elements during 3D camera moves
 - keep camera moves short and motivated
 - show why 3D was necessary
 
@@ -218,6 +245,54 @@ Avoid:
 
 - rotating continuously as decoration
 - placing essential text in world space where it becomes unreadable
+
+## Pattern 9: Dual-Space / Local Differential
+
+Use for complex maps, embeddings, transforms, local linearization, Jacobians, sensitivity, and "input space -> output space" explanations.
+
+Stack:
+
+1. Two stable spaces or panels with matching scale language.
+2. One driver controls the input probe and output probe together.
+3. Local neighborhood, tiny vector, or differential box appears around the input.
+4. The corresponding output response is shown in lockstep.
+5. Visual pieces transform into notation only after the coupling is visible.
+6. Final condition, matrix, derivative, or invariant is sealed and held.
+
+Do:
+
+- move input and output probes in the same `self.play(...)`
+- use color identity across spaces and formulas
+- freeze local geometry before converting it to a matrix or equation
+
+Avoid:
+
+- animating one space while the other waits passively
+- jumping directly to a Jacobian, derivative, or condition without the local visual witness
+
+## Pattern 10: Recursive / State-Space Zoom
+
+Use for recursion, search trees, dynamic programming, graph traversal, state machines, compiler IR passes, and large proof/state maps.
+
+Stack:
+
+1. Establish the full map or state lattice.
+2. Frame one semantic cluster, subtree, row, or state group.
+3. Perform local work inside the cluster.
+4. Park or dim the local conclusion in a memory rail.
+5. Restore or travel to the sibling/next cluster.
+6. Final frame shows the path through the state space, not only the last state.
+
+Do:
+
+- use overview -> detail -> restore/travel
+- frame semantic groups, not arbitrary coordinates
+- keep a visible breadcrumb or memory rail for visited states
+
+Avoid:
+
+- zooming until the viewer loses the parent map
+- deleting the previous state before the next state has inherited its meaning
 
 ## Selection Table
 
@@ -231,6 +306,8 @@ Avoid:
 | "show improvement over baseline" | Before / After Evidence |
 | "prove by moving pieces" | Proof by Rearrangement |
 | "explain a spatial object" | 3D Reveal With Protected 2D Meaning |
+| "show input/output spaces, local derivative, Jacobian, transform, embedding" | Dual-Space / Local Differential |
+| "show recursion, graph traversal, state space, compiler IR passes" | Recursive / State-Space Zoom |
 
 ## Anti-Selection Rules
 

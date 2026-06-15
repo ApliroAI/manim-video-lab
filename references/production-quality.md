@@ -9,10 +9,15 @@ Before writing any Manim code:
 - [ ] Narration script written with visual beats marked
 - [ ] Scene list with purpose, duration, and layout for each
 - [ ] For ambitious output, director packet written in `plan.md`
+- [ ] Minimum contract includes core insight, motivation hook, narrative arc, viewer active moments, withheld-for-focus, symbol ledger, scene family, focus policy, and payoff frame
 - [ ] Prompt objects survive into object/symbol ledgers
+- [ ] Semantic collapse guards are declared for graph, motion, physical, geometry, comparison, or multi-representation prompts
 - [ ] For premium output, each beat has focus, mechanism, camera, memory, and landing
-- [ ] Each complex beat declares zone, primary focus, handoff, play seconds, hold seconds, and assertion
-- [ ] Pre-code gates in `director-packet.md` pass
+- [ ] Each complex beat declares zone, primary focus, handoff, play seconds, hold seconds, assertion, and source anchor requirements
+- [ ] Layout Motion IR declares zones, anchors, object rails, scaffold contract, clutter caps, focus baton, camera doctrine, reveal order, and banned shortcuts
+- [ ] Selected operators add real packet fields and acceptance checks, not decorative labels
+- [ ] Number-heavy or graph-heavy scenes declare scaffold, driver, live dependency layer, protected inspector, attention gate, continuity transform, read holds, precision policy, and memory rail policy
+- [ ] Pre-code gates in `preflight-gates.md` pass
 - [ ] Color palette defined with meaning assignments (`PRIMARY` = main concept, etc.)
 - [ ] `MONO = "Menlo"` set as the font constant
 - [ ] Target resolution and aspect ratio decided
@@ -100,6 +105,8 @@ Empty scenes look unfinished. If the main content is small, add context:
 - **Protected overlays**: captions, inspectors, and metrics remain readable during camera moves
 - **Semantic camera**: camera establishes, inspects, then restores context
 - **Live dependency**: moving labels, counters, connectors, or traces follow a driver instead of being manually repositioned
+- **Stable inspector**: numbers use persistent `DecimalNumber` / `Integer` slots with declared precision instead of jittering text rebuilds
+- **Representation ladder**: concrete visual evidence climbs to readout, symbol, formula, or matrix before the result is sealed
 - **Continuity**: old context is dimmed, parked, or transformed forward instead of repeatedly deleted
 - **Hero landing**: final result is sealed, readable, and held long enough to remember
 
@@ -193,6 +200,9 @@ Before running `/path/to/manim-video/scripts/manim.sh -qh` or `scripts\manim.ps1
 - [ ] `self.wait()` after every reveal
 - [ ] One focal winner per beat; non-focus context dimmed or parked
 - [ ] Camera moves have semantic purpose and restore context when needed
+- [ ] Source anchors exist for required shot ids, object ids, symbol ids, camera moves, and important assertions
+- [ ] Repeated focal objects have object rails and are not rebuilt under new names
+- [ ] Representation ladder and symbol continuity survive into code
 - [ ] Final result has a clear hero landing, not just a fadeout
 - [ ] Color constants used (no hardcoded hex strings in scene code)
 - [ ] All scenes use the same quality flag (don't mix `-ql` and `-qh`)
@@ -202,6 +212,8 @@ Before running `/path/to/manim-video/scripts/manim.sh -qh` or `scripts\manim.ps1
 After stitching the final video:
 
 - [ ] Run the feedback loop in `review-loop.md` for non-trivial videos
+- [ ] Latest code has been rerendered after the final fix; do not accept stale review evidence
+- [ ] Contact sheet or direct video review shows no sparse, near-empty, low-contrast, edge-cropped, or static-unintended frames
 - [ ] Watch the complete video at 1x speed — does it feel rushed anywhere?
 - [ ] Is there a moment where two things animate simultaneously and it's confusing?
 - [ ] Does every text label have enough time to be read?

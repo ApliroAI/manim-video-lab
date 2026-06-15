@@ -66,7 +66,7 @@ Use reserved zones whenever a scene gets dense:
 - **inspector lane**: live formula, metric, status, or current test
 - **caption lane**: one short sentence that names the beat
 
-Keep world objects out of title/caption/inspector space. If using `MovingCameraScene`, protect HUD/caption/inspector elements with `add_fixed_in_frame_mobjects(...)` when possible, or pin them with updaters tied to `self.camera.frame`.
+Keep world objects out of title/caption/inspector space. For static 2D scenes, protected overlays usually only need stable `to_edge` / `to_corner` placement and adequate `buff`. If the camera must move and overlays must stay fixed to the frame, use `ThreeDScene` and `add_fixed_in_frame_mobjects(...)`; that method is not available on plain `Scene` or `MovingCameraScene`. Do not use `mobject.fix_in_frame()` with the default Cairo renderer.
 
 ## Camera Doctrine
 

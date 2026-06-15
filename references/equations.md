@@ -12,11 +12,19 @@ eq = MathTex(r"f(x) &= x^2 + 2x + 1 \\ &= (x + 1)^2")  # multi-line aligned
 ## Step-by-Step Derivations
 
 ```python
-step1 = MathTex(r"a^2 + b^2 = c^2")
-step2 = MathTex(r"a^2 = c^2 - b^2")
+step1 = MathTex("a^2", "+", "b^2", "=", "c^2")
+step2 = MathTex("a^2", "=", "c^2", "-", "b^2").move_to(step1)
 self.play(Write(step1), run_time=1.5)
 self.wait(1.5)
-self.play(TransformMatchingTex(step1, step2), run_time=1.5)
+self.play(
+    TransformMatchingTex(
+        step1,
+        step2,
+        key_map={"+": "-"},
+        transform_mismatches=True,
+    ),
+    run_time=1.5,
+)
 ```
 
 ## Selective Color
@@ -122,12 +130,15 @@ MathTex(r"...", tex_environment="gather*")
 class DerivationScene(Scene):
     def construct(self):
         self.camera.background_color = BG
-        s1 = MathTex(r"ax^2 + bx + c = 0")
+        s1 = MathTex(r"ax^2", r"+", r"bx", r"+", r"c", r"=", "0")
         self.play(Write(s1))
         self.wait(1.5)
-        s2 = MathTex(r"x^2 + \frac{b}{a}x + \frac{c}{a} = 0")
+        s2 = MathTex(r"x^2", r"+", r"\frac{b}{a}x", r"+", r"\frac{c}{a}", r"=", "0")
         s2.next_to(s1, DOWN, buff=0.8)
-        self.play(s1.animate.set_opacity(0.4), TransformMatchingTex(s1.copy(), s2))
+        self.play(
+            s1.animate.set_opacity(0.4),
+            TransformMatchingTex(s1.copy(), s2, transform_mismatches=True),
+        )
 ```
 
 ## substrings_to_isolate for Complex Equations
@@ -170,18 +181,25 @@ self.play(Write(maxwell[1]))
 
 ## TransformMatchingTex with key_map
 
-Map specific substrings between source and target equations during transformation:
+Map specific tokens between source and target equations during transformation. `key_map` works on Manim's matching keys, so the mapped terms must be visible as separate submobjects. Use separate `MathTex` arguments, double braces, or `substrings_to_isolate`.
 
 ```python
-eq1 = MathTex(r"A^2 + B^2 = C^2")
-eq2 = MathTex(r"A^2 = C^2 - B^2")
+eq1 = MathTex("A^2", "+", "B^2", "=", "C^2")
+eq2 = MathTex("A^2", "=", "C^2", "-", "B^2").move_to(eq1)
 
-self.play(TransformMatchingTex(
-    eq1, eq2,
-    key_map={"+": "-"},   # map "+" in source to "-" in target
-    path_arc=PI / 2,      # arc the pieces into position
-))
+self.play(
+    TransformMatchingTex(
+        eq1,
+        eq2,
+        key_map={"+": "-"},       # map source token to target token
+        transform_mismatches=True,
+        path_arc=PI / 2,
+    ),
+    run_time=1.3,
+)
 ```
+
+Do not use `key_map` on one giant equation string and expect Manim to infer the intended parts. If the terms are not isolated, prefer `FadeTransform`, `ReplacementTransform`, or a hand-built group transform.
 
 ## set_color_by_tex — Color by Substring
 
@@ -192,25 +210,29 @@ eq.set_color_by_tex("m", RED)
 eq.set_color_by_tex("c", GREEN)
 ```
 
-## TransformMatchingTex with matched_keys
+## Ambiguous Matching Strategy
 
-When matching substrings are ambiguous, specify which to align explicitly:
+Manim CE exposes `key_map`, `transform_mismatches`, and `fade_transform_mismatches` for `TransformMatchingTex`; do not use a `matched_keys` keyword. When matching is ambiguous, split important symbols into isolated tokens and map only the changed tokens.
 
 ```python
 kw = dict(font_size=72, t2c={"A": BLUE, "B": TEAL, "C": GREEN})
 lines = [
-    MathTex(r"A^2 + B^2 = C^2", **kw),
-    MathTex(r"A^2 = C^2 - B^2", **kw),
-    MathTex(r"A^2 = (C + B)(C - B)", **kw),
-    MathTex(r"A = \sqrt{(C + B)(C - B)}", **kw),
+    MathTex("A^2", "+", "B^2", "=", "C^2", **kw),
+    MathTex("A^2", "=", "C^2", "-", "B^2", **kw),
+    MathTex("A^2", "=", r"(C + B)", r"(C - B)", **kw),
+    MathTex("A", "=", r"\sqrt{(C + B)(C - B)}", **kw),
 ]
 
-self.play(TransformMatchingTex(
-    lines[0].copy(), lines[1],
-    matched_keys=["A^2", "B^2", "C^2"],  # explicitly match these
-    key_map={"+": "-"},                    # map + to -
-    path_arc=PI / 2,                       # arc pieces into position
-))
+self.play(
+    TransformMatchingTex(
+        lines[0].copy(),
+        lines[1],
+        key_map={"+": "-"},
+        transform_mismatches=True,
+        path_arc=PI / 2,
+    ),
+    run_time=1.3,
+)
 ```
 
-Without `matched_keys`, the animation matches the longest common substrings, which can produce unexpected results on complex equations (e.g., "^2 = C^2" matching across terms).
+If the visual still mismatches, use a manual `TransformFromCopy` / `ReplacementTransform` for the specific tokens instead of adding unsupported parameters.
