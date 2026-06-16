@@ -14,6 +14,10 @@ Created and maintained by [Rakesh Sahni](https://x.com/rakeshsahni_).
 
 For bugs and feature requests, please open a GitHub issue. For quick questions, suggestions, or feedback, you can also reach me on X.
 
+## License
+
+MIT. See [LICENSE](LICENSE).
+
 ## What It Does
 
 Creates 3Blue1Brown-style animated videos from text prompts. The agent handles creative planning, Python scene generation, rendering, scene stitching, and iterative refinement.
