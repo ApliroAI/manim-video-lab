@@ -206,6 +206,50 @@ class Scene1(ThreeDScene):
 
 `mobject.fix_in_frame()` is OpenGL-specific and should not be used for the default Cairo renderer.
 
+## Frame And Zone Guards
+
+For dense scenes, construct semantic groups, fit them to their declared zone, then clamp the final group inside the frame. Do this before adding complicated animation timing. For connector-heavy diagrams, place nodes/cards first and build connectors from final positions after the layout lands.
+
+```python
+def fit_to_box(mob, max_width, max_height):
+    if mob.width > max_width:
+        mob.set_width(max_width)
+    if mob.height > max_height:
+        mob.set_height(max_height)
+    return mob
+
+
+def keep_inside_frame(mob, margin=0.35):
+    half_w = config.frame_width / 2 - margin
+    half_h = config.frame_height / 2 - margin
+    if mob.width > 2 * half_w:
+        mob.set_width(2 * half_w)
+    if mob.height > 2 * half_h:
+        mob.set_height(2 * half_h)
+
+    min_x = -half_w + mob.width / 2
+    max_x = half_w - mob.width / 2
+    min_y = -half_h + mob.height / 2
+    max_y = half_h - mob.height / 2
+    x = min(max(mob.get_x(), min_x), max_x)
+    y = min(max(mob.get_y(), min_y), max_y)
+    mob.move_to([x, y, 0])
+    return mob
+
+
+entity_grid = VGroup(*entity_cards).arrange_in_grid(rows=2, buff=(0.45, 0.35))
+fit_to_box(entity_grid, max_width=12.0, max_height=4.8)
+entity_grid.move_to(DOWN * 0.25)
+keep_inside_frame(entity_grid)
+
+connectors = VGroup(
+    *[Arrow(a.get_right(), b.get_left(), buff=0.12) for a, b in dependency_pairs]
+)
+world = VGroup(entity_grid, connectors)
+```
+
+If the fitted group becomes unreadable, do not accept the render. Split the beat, reduce simultaneous objects, move details into an inspector, or park old context in a memory rail.
+
 ## Source Anchors In Code
 
 Use anchors sparingly but consistently. They are not explanatory comments; they are review evidence.
@@ -238,6 +282,7 @@ Reject or repair these patterns:
 - labels parked away from the object they describe
 - numeric readouts rebuilt as fresh `Text`/`MathTex` every frame when `DecimalNumber` would be stable
 - dense derivation rows with drifting equals columns or unaligned baselines
+- dense diagrams placed with ad hoc coordinates and no frame/zone containment check
 - trails faked with static arcs instead of `TracedPath` or updater-bound history
 - camera movement with no target, reason, duration, and restore path
 - protected overlays placed in the same lane as moving geometry

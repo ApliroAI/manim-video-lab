@@ -25,7 +25,7 @@ Do not code until the director packet has these required shapes:
 - `pacing_plan`: every beat has play seconds, hold seconds, readability targets, and hold reason.
 - `payoff_frame`: final must-show objects, final must-show relationship, and final hold.
 - `object_ledger` and `symbol_ledger`: stable ids, roles, colors, zones, and persistence.
-- `layout_motion_ir`: zones, anchors, object rails, scaffold, clutter caps, focus policy, camera doctrine, continuity rules, reveal order, and banned shortcuts.
+- `layout_motion_ir`: zones, zone rectangles for dense layouts, anchors, object rails, scaffold, collision extents, fit policy, clutter caps, focus policy, camera doctrine, continuity rules, reveal order, and banned shortcuts.
 - `manim_grounding`: required Manim capabilities and scene class.
 - `source_map_anchor_requirements`: required shot ids, object ids, and symbol ids.
 - `revision_scaffold`: what must be preserved during repair.
@@ -90,8 +90,11 @@ The final beat and `payoff_frame` must preserve the requested visual story. If t
 A codegen-ready `layout_motion_ir` should include:
 
 - `zones`
+- `zone_rects` or approximate lane bounds for dense layouts
 - `anchors`
 - `object_rails`
+- `collision_extents` for cards, labels, nodes, overlays, and dense groups
+- `fit_policy` with max zone size, scale floor, and split/park fallback
 - `focal_hierarchy`
 - `focus_baton` or `focus_path`
 - `beat_actions`
@@ -110,6 +113,9 @@ Hard failures:
 
 - A `within_lane(obj_id, zone_id)` assertion references an undeclared zone.
 - A repeated focal object appears across beats without a persistent object rail.
+- A dense scene has no explicit zones, no collision extents, or no fallback when the planned objects cannot fit.
+- A plan handles overflow by saying "make it smaller" without max width, max height, scale floor, or split policy.
+- World/main-stage objects share space with captions, inspectors, formulas, or HUD overlays without a protected-lane rule.
 - Clutter caps are exceeded by multiple primary focus targets, too many visible objects in a zone, or too many competing motions.
 - Stable scaffold is declared but the plan requires full-board resets between adjacent beats without a semantic reset.
 - A protected overlay is declared but there is no plan to keep it readable during camera or object motion.

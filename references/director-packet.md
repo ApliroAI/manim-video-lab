@@ -103,8 +103,11 @@ This is the layout and motion contract. It is the difference between a polished 
 Required concepts:
 
 - `zones`: named screen lanes such as `world_stage`, `equation_lane`, `graph_stage`, `inspector_hud`, `memory_rail`, `caption_lane`.
+- `zone_rects`: approximate frame rectangles for dense layouts, including safe margins and protected overlay bounds.
 - `anchors`: named object or camera targets.
 - `object_rails`: where repeated objects live across beats, including persistence and allowed zones.
+- `collision_extents`: estimated drawn size plus labels, halos, and tag/headroom for nodes, cards, equations, and overlays.
+- `fit_policy`: max zone width/height, scale floor, density cap, and the split/park fallback when objects cannot fit.
 - `scaffold_contract`: what stays stable, what can change locally, and whether full-board reset is forbidden.
 - `clutter_caps`: max primary focus targets, competing motions, labels, and accent colors.
 - `family_contract`: scene-family rules such as graph/equation handoff, physical causality, comparison lanes, or camera-led spatial story.
@@ -178,8 +181,11 @@ Add this to `plan.md` for every complex scene or short video:
 
 ### Layout Motion IR
 - Zones: main_stage, equation_lane, graph_stage, inspector_hud, memory_rail, caption_lane
+- Zone rects: rough frame bounds for dense lanes plus frame margin
 - Anchors: named camera/object targets
 - Object rails: where repeated objects live across beats
+- Collision extents: shape/card/equation sizes including label and halo margin
+- Fit policy: max size per zone, scale floor, fallback to split scene or park old context
 - Scaffold contract: stable zones stay stable; only the active semantic change moves
 - Clutter caps: max 1 primary focus, max 1 competing motion, max 3 labels, max 2 accent colors per beat
 - Protected overlays: captions, metrics, formulas, inspectors kept readable

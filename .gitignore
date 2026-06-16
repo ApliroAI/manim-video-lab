@@ -1,6 +1,23 @@
 .DS_Store
+__pycache__/
+*.pyc
+
+# Local render/review outputs
 .tmp-manim-smoke/
 review-frames/
 media/
-__pycache__/
-*.pyc
+*.mp4
+*.mov
+*.webm
+*.log
+
+# Local secrets and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_ed25519

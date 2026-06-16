@@ -17,6 +17,8 @@ BASE_IMAGE="${MANIM_BASE_IMAGE:-manimcommunity/manim:v0.20.1}"
 IMAGE="${MANIM_DOCKER_IMAGE:-$DEFAULT_IMAGE}"
 PULL_IMAGE=1
 REBUILD_IMAGE=0
+TMP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/manim-video-setup.XXXXXX")"
+trap 'rm -rf "$TMP_DIR"' EXIT
 
 if [[ "${1:-}" == "--check" || "${1:-}" == "--no-pull" ]]; then
   PULL_IMAGE=0
@@ -75,22 +77,22 @@ else
 fi
 
 if [[ "$errors" -eq 0 ]]; then
-  if docker run --rm "$IMAGE" manim --version >/tmp/manim-version.txt 2>/tmp/manim-version.err; then
-    ok "Manim available in container: $(head -n 1 /tmp/manim-version.txt)"
+  if docker run --rm "$IMAGE" manim --version >"$TMP_DIR/manim-version.txt" 2>"$TMP_DIR/manim-version.err"; then
+    ok "Manim available in container: $(head -n 1 "$TMP_DIR/manim-version.txt")"
   else
     fail "Manim command failed inside $IMAGE"
     errors=$((errors + 1))
   fi
 
-  if docker run --rm "$IMAGE" ffmpeg -version >/tmp/ffmpeg-version.txt 2>/tmp/ffmpeg-version.err; then
-    ok "ffmpeg available in container: $(head -n 1 /tmp/ffmpeg-version.txt)"
+  if docker run --rm "$IMAGE" ffmpeg -version >"$TMP_DIR/ffmpeg-version.txt" 2>"$TMP_DIR/ffmpeg-version.err"; then
+    ok "ffmpeg available in container: $(head -n 1 "$TMP_DIR/ffmpeg-version.txt")"
   else
     fail "ffmpeg command failed inside $IMAGE"
     errors=$((errors + 1))
   fi
 
-  if docker run --rm "$IMAGE" bash -c 'command -v pdflatex' >/tmp/pdflatex-path.txt 2>/tmp/pdflatex-path.err; then
-    ok "LaTeX available in container: $(cat /tmp/pdflatex-path.txt)"
+  if docker run --rm "$IMAGE" bash -c 'command -v pdflatex' >"$TMP_DIR/pdflatex-path.txt" 2>"$TMP_DIR/pdflatex-path.err"; then
+    ok "LaTeX available in container: $(cat "$TMP_DIR/pdflatex-path.txt")"
   else
     warn "pdflatex was not found in $IMAGE. MathTex/Tex scenes may need a custom image."
   fi

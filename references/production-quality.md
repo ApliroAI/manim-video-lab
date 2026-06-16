@@ -14,7 +14,7 @@ Before writing any Manim code:
 - [ ] Semantic collapse guards are declared for graph, motion, physical, geometry, comparison, or multi-representation prompts
 - [ ] For premium output, each beat has focus, mechanism, camera, memory, and landing
 - [ ] Each complex beat declares zone, primary focus, handoff, play seconds, hold seconds, assertion, and source anchor requirements
-- [ ] Layout Motion IR declares zones, anchors, object rails, scaffold contract, clutter caps, focus baton, camera doctrine, reveal order, and banned shortcuts
+- [ ] Layout Motion IR declares zones, anchors, object rails, scaffold contract, clutter caps, deterministic fit policy, focus baton, camera doctrine, reveal order, and banned shortcuts
 - [ ] Selected operators add real packet fields and acceptance checks, not decorative labels
 - [ ] Number-heavy or graph-heavy scenes declare scaffold, driver, live dependency layer, protected inspector, attention gate, continuity transform, read holds, precision policy, and memory rail policy
 - [ ] Pre-code gates in `preflight-gates.md` pass
@@ -79,6 +79,17 @@ Top title zone: y ∈ [2.5, 3.5]
 Bottom note zone: y ∈ [-3.5, -2.5]
 Main content: y ∈ [-2.5, 2.5], x ∈ [-6.0, 6.0]
 ```
+
+### Deterministic layout guard
+
+For dense graphs, entity maps, dashboards, derivations, or split-screen comparisons, do not place objects by feel. Pre-solve the layout before writing the animations:
+
+- Reserve named zones first: title, world/main stage, inspector/HUD, memory rail, caption/footer.
+- Keep world objects disjoint from protected overlays. Do not let captions, inspectors, formulas, or memory rails share the same collision space as moving geometry.
+- Estimate each element by its full collision extent: drawn shape + label + halo margin + tag/headroom, not only its center point.
+- Fit groups into their zone with a max width, max height, and scale floor. If the scale would fall below about `0.40` or text below `font_size=18`, split the scene, reduce entity count, park old context, or move detail to an inspector.
+- After arranging a group, check both frame containment and zone containment before animating it. A correct center position is not enough if the bounding box clips at the edge.
+- Keep planning sizes and code sizes synchronized. If a card, node, label, or inspector is drawn larger in Manim, update the layout assumptions too.
 
 ### Fill the frame
 
@@ -203,6 +214,7 @@ Before running `/path/to/manim-video/scripts/manim.sh -qh` or `scripts\manim.ps1
 - [ ] Source anchors exist for required shot ids, object ids, symbol ids, camera moves, and important assertions
 - [ ] Repeated focal objects have object rails and are not rebuilt under new names
 - [ ] Representation ladder and symbol continuity survive into code
+- [ ] Dense layouts have explicit zone containment, collision extents, and a fit/split fallback
 - [ ] Final result has a clear hero landing, not just a fadeout
 - [ ] Color constants used (no hardcoded hex strings in scene code)
 - [ ] All scenes use the same quality flag (don't mix `-ql` and `-qh`)
