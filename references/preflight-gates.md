@@ -26,6 +26,7 @@ Do not code until the director packet has these required shapes:
 - `payoff_frame`: final must-show objects, final must-show relationship, and final hold.
 - `object_ledger` and `symbol_ledger`: stable ids, roles, colors, zones, and persistence.
 - `layout_motion_ir`: zones, zone rectangles for dense layouts, anchors, object rails, scaffold, collision extents, fit policy, clutter caps, focus policy, camera doctrine, continuity rules, reveal order, and banned shortcuts.
+- `continuity_architecture` or `scene_split_policy`: one continuous canvas by default, or a justified split with state handoff.
 - `manim_grounding`: required Manim capabilities and scene class.
 - `source_map_anchor_requirements`: required shot ids, object ids, and symbol ids.
 - `revision_scaffold`: what must be preserved during repair.
@@ -39,6 +40,7 @@ Hard failures:
 - The packet has only generic object ids such as `obj_diagram`, `obj_concept`, `obj_primary_focus`, or `obj_scene`.
 - The visual thesis is generic, such as "show the idea", "make it clear", or "visualize the math".
 - More than half of beats are template-like, such as "intro", "middle", "final", "show concept", or "explain idea".
+- Multiple scene classes are planned for one continuous conceptual thread without a domain shift, hard narrative reset, render/runtime reason, renderer/API reason, density reason, or state handoff.
 
 Fix the packet before coding.
 
@@ -94,7 +96,7 @@ A codegen-ready `layout_motion_ir` should include:
 - `anchors`
 - `object_rails`
 - `collision_extents` for cards, labels, nodes, overlays, and dense groups
-- `fit_policy` with max zone size, scale floor, and split/park fallback
+- `fit_policy` with max zone size, fixed clearance gaps, scale floor, and split/park fallback
 - `focal_hierarchy`
 - `focus_baton` or `focus_path`
 - `beat_actions`
@@ -115,9 +117,11 @@ Hard failures:
 - A repeated focal object appears across beats without a persistent object rail.
 - A dense scene has no explicit zones, no collision extents, or no fallback when the planned objects cannot fit.
 - A plan handles overflow by saying "make it smaller" without max width, max height, scale floor, or split policy.
+- A plan shrinks all buffers/gaps along with objects until elements visually merge.
 - World/main-stage objects share space with captions, inspectors, formulas, or HUD overlays without a protected-lane rule.
 - Clutter caps are exceeded by multiple primary focus targets, too many visible objects in a zone, or too many competing motions.
 - Stable scaffold is declared but the plan requires full-board resets between adjacent beats without a semantic reset.
+- Adjacent scenes continue the same idea but the first frame of the later scene does not recall, carry, transform, or park any prior state.
 - A protected overlay is declared but there is no plan to keep it readable during camera or object motion.
 
 ## 5. Operator Gate
@@ -265,6 +269,7 @@ Check these deterministic visual smells:
 - **No hero moment**: no frame has a strong, full, screenshot-worthy landing.
 - **Near-empty frame**: key frames are almost blank.
 - **Edge-content risk**: important text or geometry lives too close to the frame edge.
+- **Merged elements**: objects technically fit but have collapsed whitespace, touching halos, or labels that visually fuse.
 - **Low visual contrast**: foreground is hard to read against background.
 - **Static clip**: there is almost no visible motion in a supposedly animated beat.
 - **Long static hold**: the video holds too long without a pedagogical reason.

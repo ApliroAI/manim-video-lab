@@ -8,6 +8,7 @@ Before writing any Manim code:
 
 - [ ] Narration script written with visual beats marked
 - [ ] Scene list with purpose, duration, and layout for each
+- [ ] Continuity architecture chosen: one continuous canvas by default, or each split scene has a specific reason and state handoff
 - [ ] For ambitious output, director packet written in `plan.md`
 - [ ] Minimum contract includes core insight, motivation hook, narrative arc, viewer active moments, withheld-for-focus, symbol ledger, scene family, focus policy, and payoff frame
 - [ ] Prompt objects survive into object/symbol ledgers
@@ -87,7 +88,8 @@ For dense graphs, entity maps, dashboards, derivations, or split-screen comparis
 - Reserve named zones first: title, world/main stage, inspector/HUD, memory rail, caption/footer.
 - Keep world objects disjoint from protected overlays. Do not let captions, inspectors, formulas, or memory rails share the same collision space as moving geometry.
 - Estimate each element by its full collision extent: drawn shape + label + halo margin + tag/headroom, not only its center point.
-- Fit groups into their zone with a max width, max height, and scale floor. If the scale would fall below about `0.40` or text below `font_size=18`, split the scene, reduce entity count, park old context, or move detail to an inspector.
+- Fit groups into their zone with a max width, max height, fixed clearance gaps, and scale floor. Scale cards/groups, but keep whitespace buffers meaningful; collapsed gaps make objects visually merge even when boxes technically do not overlap.
+- If the fit scale would fall below about `0.40` or text below `font_size=18`, treat the layout as failed. Split the scene, reduce entity count, park old context, or move detail to an inspector instead of accepting tiny content.
 - After arranging a group, check both frame containment and zone containment before animating it. A correct center position is not enough if the bounding box clips at the edge.
 - Keep planning sizes and code sizes synchronized. If a card, node, label, or inspector is drawn larger in Manim, update the layout assumptions too.
 
@@ -227,6 +229,7 @@ After stitching the final video:
 - [ ] Latest code has been rerendered after the final fix; do not accept stale review evidence
 - [ ] Contact sheet or direct video review shows no sparse, near-empty, low-contrast, edge-cropped, or static-unintended frames
 - [ ] Watch the complete video at 1x speed — does it feel rushed anywhere?
+- [ ] Opening tension, visual-before-formal handoff, misconception guard, and final payoff all connect into one organizing insight
 - [ ] Is there a moment where two things animate simultaneously and it's confusing?
 - [ ] Does every text label have enough time to be read?
 - [ ] Are transitions between scenes smooth (no black frames, no jarring cuts)?

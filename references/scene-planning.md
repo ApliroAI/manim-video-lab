@@ -30,9 +30,30 @@
 4. Scale -- add more pieces
 5. Full picture -- zoom out
 
+## Continuity Architecture
+
+Default to one continuous canvas for a single conceptual thread. If the viewer should feel that objects are evolving, transforming, or earning a result, keep one stable scaffold and use local transforms, parking rails, dimming, and camera inspection instead of clearing the board.
+
+Split into multiple scene classes only when there is a real reason:
+
+- domain shift or hard narrative reset
+- duration or render-risk isolation
+- a renderer/API shift such as `Scene` to `ThreeDScene`
+- a layout change that would make the current canvas unreadably dense
+- a deliberate editorial cut where the next first frame reorients the viewer
+
+For every split, write a state handoff:
+
+- what object, color, symbol, metric, or conclusion persists
+- what the first frame of the next scene recalls from the previous scene
+- whether the transition is carry-forward, transform bridge, memory rail, or semantic reset
+- what is intentionally reset and why
+
 ## Scene Transitions
 
-### Clean Break (default)
+### Semantic Reset
+Use this only when the plan declares a real reset. Do not use full-board fadeouts between adjacent beats of the same idea.
+
 ```python
 self.play(FadeOut(Group(*self.mobjects)), run_time=0.5)
 self.wait(0.3)

@@ -37,6 +37,18 @@ Decide these before coding:
 
 If a scene feels weak, repair in this order: stabilize the scaffold, reduce competing active objects, create one driver, attach labels/readouts to live objects, delay formulas until the visual dependency is clear, justify or remove camera motion, then park old context instead of deleting it.
 
+## Strategy Budget
+
+For an advanced scene, choose a small stack before writing code:
+
+- one primary camera strategy, usually static or overview/detail/restore
+- one live dependency strategy, usually a single tracker, clock, packet, or active proof row
+- one attention strategy, such as opacity gating, spotlight, active-line highlight, or baton handoff
+- one representation strategy, such as visual-to-formula, dual-space, comparison lanes, or approximation ladder
+- one conclusion strategy, such as sealed theorem, metric landing, route replay, or hero frame
+
+Do not add 3D, follow-camera, dashboard, dual-space, history, and dense derivation patterns to the same scene unless the director packet names why each one is load-bearing.
+
 ## Repeated High-Signal Primitives
 
 Mature Manim projects repeatedly lean on these primitives:

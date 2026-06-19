@@ -40,7 +40,7 @@ Skip the full packet for tiny one-scene snippets, but still keep one core insigh
 
 Use this sequence:
 
-1. **Intent triage**: classify the request as simple, medium, or complex; identify domain, audience, target duration, aspect ratio, and scene count.
+1. **Intent triage**: classify the request as simple, medium, or complex; identify domain, audience, target duration, aspect ratio, and whether one continuous canvas is enough before choosing scene count.
 2. **Minimum contract**: extract the non-negotiable teaching spine before style decisions.
 3. **Prompt object registry**: extract concrete nouns and visual objects from the user request before rewriting it.
 4. **Scene family**: choose the strongest architecture, not a generic text-board scene.
@@ -75,6 +75,7 @@ Required fields:
 - `pedagogical_checkpoints`: what each beat must make understandable.
 - `beat_focus_obligations`: beat-level focus, learner question, and closure condition.
 - `shot_plan`: shot ids, camera role, and state handoff.
+- `continuity_architecture`: one-canvas default or justified scene split with state handoff.
 - `transform_policy`: how object/symbol identity is preserved.
 - `composition_units`: semantic groups, lanes, panels, and visual clusters.
 
@@ -107,10 +108,11 @@ Required concepts:
 - `anchors`: named object or camera targets.
 - `object_rails`: where repeated objects live across beats, including persistence and allowed zones.
 - `collision_extents`: estimated drawn size plus labels, halos, and tag/headroom for nodes, cards, equations, and overlays.
-- `fit_policy`: max zone width/height, scale floor, density cap, and the split/park fallback when objects cannot fit.
+- `fit_policy`: max zone width/height, fixed clearance gaps, scale floor, density cap, and the split/park fallback when objects cannot fit.
 - `scaffold_contract`: what stays stable, what can change locally, and whether full-board reset is forbidden.
 - `clutter_caps`: max primary focus targets, competing motions, labels, and accent colors.
 - `family_contract`: scene-family rules such as graph/equation handoff, physical causality, comparison lanes, or camera-led spatial story.
+- `scene_split_policy`: why a new scene class is needed, or why the current scaffold must remain continuous.
 - `camera_contract`: overview/detail/restore or static-camera policy.
 - `phase_order`: reveal sequence, freeze boundaries, payoff order.
 - `representation_links`: how visual objects map to notation, readouts, or alternate views.
@@ -167,7 +169,8 @@ Add this to `plan.md` for every complex scene or short video:
 - Pattern stack: from `source-backed-patterns.md`
 - Scene family: equation_transform_narrative / equation_graph_handoff / dynamic_dependency_linked_views / camera_led_spatial_story / physical_storytelling / geometry_completion / comparison / progressive_disclosure
 - Selected operators: stable_scaffold_local_change, attention_baton, commit_hold_next, layer_contract, anti_noise_budget, plus prompt-specific operators
-- State handoff: what persists from previous scene and what passes to next
+- Continuity architecture: one continuous canvas by default; split only for domain shift, hard reset, render/runtime isolation, renderer change, or density failure
+- State handoff: what persists from previous scene and what passes to next; first frame of next scene must recall the previous state when continuity matters
 
 ### Object Ledger
 | id | label | role | zone | persistence | color |
@@ -185,7 +188,7 @@ Add this to `plan.md` for every complex scene or short video:
 - Anchors: named camera/object targets
 - Object rails: where repeated objects live across beats
 - Collision extents: shape/card/equation sizes including label and halo margin
-- Fit policy: max size per zone, scale floor, fallback to split scene or park old context
+- Fit policy: max size per zone, fixed gap/buffer policy, scale floor, fallback to split scene or park old context
 - Scaffold contract: stable zones stay stable; only the active semantic change moves
 - Clutter caps: max 1 primary focus, max 1 competing motion, max 3 labels, max 2 accent colors per beat
 - Protected overlays: captions, metrics, formulas, inspectors kept readable
@@ -282,6 +285,7 @@ Do not write Manim code until these gates pass. See `preflight-gates.md` for the
 - **One focal winner**: every beat has exactly one primary focus and bounded support.
 - **Focus handoff**: every beat after the first names what recedes and what rises.
 - **Stable scaffold**: repeated objects have object rails; full-board resets are forbidden unless a new section declares a semantic reset.
+- **Scene split justified**: multiple scene classes need a domain shift, hard narrative reset, render/runtime reason, renderer/API reason, or density reason plus a state handoff.
 - **Declared zones**: all lanes, HUDs, memory rails, captions, and graph/equation areas are named before placement decisions.
 - **Camera earned**: every non-static camera move has target, teaching purpose, duration, guardrails, and restore policy.
 - **Numeric pacing**: every beat has play and hold durations; payoff has a readable final hold.

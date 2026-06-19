@@ -99,6 +99,22 @@ Flag concrete issues:
 
 Map every issue to a packet field when a director packet exists: beat, focus, camera, pacing, zone, object rail, overlay, assertion, or payoff. Then patch the smallest field or code block that fixes it.
 
+## Semantic Critic Pass
+
+After the deterministic visual audit, run a short semantic pass. This is not for taste polishing; it catches scenes that look clean but still teach weakly.
+
+Flag concrete issues:
+
+- **No organizing insight**: the video feels like a topic tour instead of one memorable claim.
+- **Weak opening tension**: the first 15-30 seconds do not show a concrete problem, failure, surprise, or question.
+- **Abstract before concrete**: notation or text arrives before the viewer has visual evidence.
+- **Non-load-bearing motion**: an animation moves but does not reveal dependency, attention, state, comparison, or proof.
+- **Color drift**: a color changes meaning across scenes or symbols.
+- **Unresolved misconception**: the likely wrong takeaway is not blocked by a visual counterexample, comparison, or note.
+- **Payoff mismatch**: the final frame does not visibly answer the opening promise.
+
+Patch these through the director packet first when one exists. Good fixes are usually a stronger hook beat, a visual-before-formula handoff, a clearer focus baton, a parked memory rail, or a more explicit final hero frame.
+
 ## Revision Rules
 
 When feedback says REVISE:

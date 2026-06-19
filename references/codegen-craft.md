@@ -206,9 +206,21 @@ class Scene1(ThreeDScene):
 
 `mobject.fix_in_frame()` is OpenGL-specific and should not be used for the default Cairo renderer.
 
+## Contract Spatial Encoding
+
+Translate layout fields into code deliberately:
+
+- Build local groups first with `VGroup(...).arrange(...)` or `arrange_in_grid(...)`, then place the group in its declared zone.
+- Use packet anchors and rails with `next_to`, `to_edge`, `align_to`, `move_to(anchor)`, and named helper points. Avoid ad hoc coordinates unless the packet declares that coordinate as a stable anchor.
+- Convert spacing words into explicit `buff` values: tight `0.18-0.25`, comfortable `0.35-0.55`, wide `0.75+`.
+- Apply a single fit pass to the semantic group, not separate random scaling to each child.
+- After fitting, rebuild connectors, braces, arrows, and labels from final endpoints so the topology matches the visible layout.
+
+If a requested position would violate a zone, safe margin, or minimum font/gap rule, fix the packet or split the beat. Do not silently place the object somewhere else.
+
 ## Frame And Zone Guards
 
-For dense scenes, construct semantic groups, fit them to their declared zone, then clamp the final group inside the frame. Do this before adding complicated animation timing. For connector-heavy diagrams, place nodes/cards first and build connectors from final positions after the layout lands.
+For dense scenes, construct semantic groups, fit them to their declared zone, then clamp the final group inside the frame. Do this before adding complicated animation timing. Keep `buff` and halo spacing meaningful after scaling; shrinking all gaps with the objects makes elements visually merge. For connector-heavy diagrams, place nodes/cards first and build connectors from final positions after the layout lands.
 
 ```python
 def fit_to_box(mob, max_width, max_height):
@@ -237,10 +249,41 @@ def keep_inside_frame(mob, margin=0.35):
     return mob
 
 
+def assert_frame_safe(mobs, margin=0.25):
+    left = -config.frame_width / 2 + margin
+    right = config.frame_width / 2 - margin
+    bottom = -config.frame_height / 2 + margin
+    top = config.frame_height / 2 - margin
+    for mob in mobs:
+        if (
+            mob.get_left()[0] < left
+            or mob.get_right()[0] > right
+            or mob.get_bottom()[1] < bottom
+            or mob.get_top()[1] > top
+        ):
+            raise ValueError(f"{mob} is outside the safe frame")
+
+
+def assert_no_overlap(mobs, min_gap=0.08):
+    items = list(mobs)
+    for index, mob in enumerate(items):
+        for other in items[index + 1:]:
+            separated = (
+                mob.get_right()[0] + min_gap <= other.get_left()[0]
+                or other.get_right()[0] + min_gap <= mob.get_left()[0]
+                or mob.get_top()[1] + min_gap <= other.get_bottom()[1]
+                or other.get_top()[1] + min_gap <= mob.get_bottom()[1]
+            )
+            if not separated:
+                raise ValueError(f"{mob} overlaps or visually merges with {other}")
+
+
 entity_grid = VGroup(*entity_cards).arrange_in_grid(rows=2, buff=(0.45, 0.35))
 fit_to_box(entity_grid, max_width=12.0, max_height=4.8)
 entity_grid.move_to(DOWN * 0.25)
 keep_inside_frame(entity_grid)
+assert_frame_safe(entity_cards)
+assert_no_overlap(entity_cards, min_gap=0.12)
 
 connectors = VGroup(
     *[Arrow(a.get_right(), b.get_left(), buff=0.12) for a, b in dependency_pairs]
@@ -248,7 +291,7 @@ connectors = VGroup(
 world = VGroup(entity_grid, connectors)
 ```
 
-If the fitted group becomes unreadable, do not accept the render. Split the beat, reduce simultaneous objects, move details into an inspector, or park old context in a memory rail.
+If the fitted group becomes unreadable, do not accept the render. Split the beat, reduce simultaneous objects, move details into an inspector, or park old context in a memory rail. A dense layout that only passes because everything became tiny is a failed layout.
 
 ## Source Anchors In Code
 
@@ -283,6 +326,7 @@ Reject or repair these patterns:
 - numeric readouts rebuilt as fresh `Text`/`MathTex` every frame when `DecimalNumber` would be stable
 - dense derivation rows with drifting equals columns or unaligned baselines
 - dense diagrams placed with ad hoc coordinates and no frame/zone containment check
+- dense layouts that pass by shrinking gaps until separate objects visually merge
 - trails faked with static arcs instead of `TracedPath` or updater-bound history
 - camera movement with no target, reason, duration, and restore path
 - protected overlays placed in the same lane as moving geometry
