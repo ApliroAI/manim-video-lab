@@ -1,6 +1,6 @@
 ---
 name: manim-video
-description: "Create production-quality Manim Community Edition explainer videos, math animations, algorithm visualizations, paper explainers, data stories, and architecture diagrams. Use when a user asks for 3Blue1Brown-style programmatic animation, Manim scene planning/coding/rendering, Docker-based Manim setup, or troubleshooting Manim renders."
+description: "Create production-quality Manim Community Edition explainer videos, math animations, algorithm visualizations, paper/PDF explainers, data stories, and architecture diagrams. Use when a user asks for 3Blue1Brown-style programmatic animation, Manim scene planning/coding/rendering, Docker-based Manim setup, or troubleshooting Manim renders."
 ---
 
 # Manim Video Lab Production Pipeline
@@ -99,7 +99,7 @@ The Bash and PowerShell wrappers accept the same Manim/ffmpeg arguments. For Win
 | **Algorithm visualization** | Algorithm description | Step-by-step execution with data structures | `references/graphs-and-data.md` |
 | **Data story** | Data/metrics | Animated charts, comparisons, counters | `references/graphs-and-data.md` |
 | **Architecture diagram** | System description | Components building up with connections | `references/mobjects.md` |
-| **Paper explainer** | Research paper | Key findings and methods animated | `references/scene-planning.md` |
+| **Paper explainer** | Research paper or attached PDF | Source-grounded claim, method, evidence, visuals, and limitations animated | `references/paper-explainer.md` |
 | **3D visualization** | 3D concept | Rotating surfaces, parametric curves, spatial geometry | `references/camera-and-3d.md` |
 
 ## Stack
@@ -121,7 +121,7 @@ PLAN --> GATE --> CODE --> RENDER --> STITCH --> AUDIO (optional) --> REVIEW
 
 1. **PLAN** — Write `plan.md` with narrative arc, continuity architecture, scene list, visual elements, color palette, voiceover script, and a director packet for complex scenes
 2. **GATE** — For ambitious output, run the contract, prompt-preservation, LMIR, operator, camera/pacing, assertion, and source-anchor gates in `references/preflight-gates.md`; fix `plan.md` before coding if gates fail
-3. **CODE** — Write `script.py` with one class per scene, each independently renderable and source-anchored to the packet; for premium scenes, apply `references/codegen-craft.md`
+3. **CODE** — Write `script.py` with one class per justified scene segment, not one class per beat; keep each class independently renderable and source-anchored to the packet; for premium scenes, apply `references/codegen-craft.md`
 4. **RENDER** — `/path/to/manim-video/scripts/manim.sh -ql script.py Scene1 Scene2 ...` or `scripts\manim.ps1 -ql script.py Scene1 Scene2 ...` for draft, `-qh` for production
 5. **STITCH** — `/path/to/manim-video/scripts/ffmpeg.sh` or `scripts\ffmpeg.ps1` concat of scene clips into `final.mp4`
 6. **AUDIO** (optional) — Add voiceover and/or background music via the ffmpeg wrapper. See `references/rendering.md`
@@ -173,25 +173,25 @@ project-name/
 
 ### Fonts
 
-**Use monospace fonts for all text.** Manim's Pango renderer produces broken kerning with proportional fonts at all sizes. See `references/visual-design.md` for full recommendations.
+Prefer monospace fonts for labels, captions, code, and body text. Manim's Pango renderer can produce inconsistent proportional-font kerning in Docker, especially at small sizes. See `references/visual-design.md` for full recommendations.
 
 ```python
-MONO = "Menlo"  # define once at top of file
+MONO = "Noto Sans Mono"  # Docker-safe; define once at top of file
 
-Text("Fourier Series", font_size=48, font=MONO, weight=BOLD)  # titles
+Text("Fourier Series", font_size=48, font=MONO, weight=BOLD)  # title
 Text("n=1: sin(x)", font_size=20, font=MONO)                  # labels
 MathTex(r"\nabla L")                                            # math (uses LaTeX)
 ```
 
 Minimum `font_size=18` for readability.
 
-### Per-Scene Variation
+### Purposeful Continuity And Variation
 
-Never use identical config for all scenes. For each scene:
-- **Different dominant color** from the palette
-- **Different layout** — don't always center everything
-- **Different animation entry** — vary between Write, FadeIn, GrowFromCenter, Create
-- **Different visual weight** — some scenes dense, others sparse
+Do not randomize style just to avoid sameness. Preserve semantic color, spatial roles, and motion vocabulary across connected scenes. Vary only when the meaning changes:
+- **Color** changes only when the concept or role changes; the same concept keeps the same color.
+- **Layout** changes only for a new scene family, comparison, density failure, or semantic reset.
+- **Animation entry** matches the visual function: `Create` for geometry, `Transform*` for continuity, `FadeIn` for supporting context, `Write` for notation/text.
+- **Visual weight** follows the beat: quiet setup, active mechanism, readable payoff.
 
 ## Workflow
 
@@ -201,7 +201,7 @@ Before any code, write `plan.md`. See `references/scene-planning.md` for the com
 
 ### Step 2: Code (script.py)
 
-One class per scene. Every scene is independently renderable.
+Use one class per justified scene segment. Do not split every beat into a class. Prefer one continuous class when the same scaffold, symbols, or comparison should stay in memory; split only for a domain shift, hard reset, renderer/API reason, runtime isolation, or density failure with a state handoff. Every class should still be independently renderable.
 
 ```python
 from manim import *
@@ -210,7 +210,7 @@ BG = "#1C1C1C"
 PRIMARY = "#58C4DD"
 SECONDARY = "#83C167"
 ACCENT = "#FFFF00"
-MONO = "Menlo"
+MONO = "Noto Sans Mono"
 
 class Scene1_Introduction(Scene):
     def construct(self):
@@ -226,7 +226,7 @@ Key patterns:
 - **Subtitles** on every animation: `self.add_subcaption("text", duration=N)` or `subcaption="text"` on `self.play()`
 - **Shared color constants** at file top for cross-scene consistency
 - **`self.camera.background_color`** set in every scene
-- **Clean exits** — FadeOut all mobjects at scene end only: `self.play(FadeOut(Group(*self.mobjects)))`. Do not use full-board resets between semantic beats unless the director packet declares a semantic reset.
+- **Scene exits** — carry, park, or transform context forward when continuity matters. Use `self.play(FadeOut(Group(*self.mobjects)))` only for final cleanup or a director-packet semantic reset.
 
 ### Step 3: Render
 

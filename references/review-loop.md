@@ -21,7 +21,7 @@ Ask for a strict review:
 Review `final.mp4` as an educational Manim animation.
 Return PASS or REVISE.
 If REVISE, list at most 5 issues with timestamp, severity, why it hurts understanding, and the exact code-level fix.
-Prioritize readability, pacing, attention focus, object overlap, camera framing, and whether the final landing feels earned.
+Prioritize readability, pacing, attention focus, object overlap, camera framing, motion that feels purposeful/alive, and whether the final landing feels earned.
 Do not request subjective polish unless it clearly improves understanding.
 ```
 
@@ -32,6 +32,8 @@ Accept only actionable feedback. Ignore vague comments like "make it more dynami
 Use this when the model cannot inspect video directly. Extract representative frames with the ffmpeg wrapper, then review those images.
 
 The ffmpeg wrapper runs inside Docker, but outputs are written into the mounted project directory. That means `review-frames/` appears beside the user's Manim project files, not only inside the container. These files are temporary and should be deleted after review unless the user asks to keep them.
+
+Prefer semantic sampling over blind sampling when a director packet or beat list exists. Include frames from the hook, each dense reveal, each camera extreme, each comparison/evidence landing, and the final payoff. Blind interval sampling is acceptable as a fallback, but it can miss the exact moment where a camera crop, overlap, or rushed reveal breaks understanding.
 
 macOS, Linux, WSL, or Git Bash:
 
@@ -66,7 +68,7 @@ If REVISE, list at most 5 issues with frame number, severity, why it hurts under
 Focus on text overlap, tiny labels, crowded frames, weak focal hierarchy, inconsistent colors, bad camera crop, missing final landing, and scenes that look static or slide-like.
 ```
 
-Frame review cannot judge motion quality perfectly. If the frames pass but the video may still feel rushed, inspect timestamps around dense beats or ask the user/model to watch the video manually.
+Frame review cannot judge motion quality perfectly. If the frames pass but the video may still feel rushed, inspect timestamps around dense beats, camera moves, and live-driver moments, or ask a video-capable model/user to review the `.mp4`.
 
 Clean up temporary frames after the final review pass:
 
@@ -114,6 +116,8 @@ Flag concrete issues:
 - **Payoff mismatch**: the final frame does not visibly answer the opening promise.
 
 Patch these through the director packet first when one exists. Good fixes are usually a stronger hook beat, a visual-before-formula handoff, a clearer focus baton, a parked memory rail, or a more explicit final hero frame.
+
+For premium or "world-class" requests, mark PASS only when the review can point to a clear hook, purposeful camera or stillness, readable semantic landings, and at least one memorable final or climax frame. Do not keep iterating for vague taste. Do keep iterating within the loop budget when the render is static, cramped, confusing, off-camera, visually merged, or missing the promised mechanism.
 
 ## Revision Rules
 

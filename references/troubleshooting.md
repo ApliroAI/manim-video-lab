@@ -25,47 +25,43 @@ The default Manim Docker image ships with a minimal TeX Live install. Extra pack
 
 **Error:** `TypeError: Only values of type VMobject can be added as submobjects of VGroup`
 
-**Cause:** `Text()` objects are `Mobject`, not `VMobject`. Mixing `Text` with shapes in a `VGroup` fails on Manim CE v0.20+.
+**Cause:** `VGroup` accepts vector mobjects only. `Text`, `Tex`, `MathTex`, shapes, lines, and arrows are vector mobjects and can be grouped with `VGroup`. `ImageMobject` and some custom/non-vector mobjects need `Group`.
 
 ```python
-# WRONG: Text is not a VMobject
-group = VGroup(circle, Text("Label"))
+# WRONG: ImageMobject is not a VMobject
+group = VGroup(circle, ImageMobject("screenshot.png"))
 
-# RIGHT: use Group for mixed types
-group = Group(circle, Text("Label"))
+# RIGHT: use Group for raster or mixed non-vector collections
+group = Group(circle, ImageMobject("screenshot.png"))
 
-# RIGHT: VGroup is fine for shapes-only
-shapes = VGroup(circle, square, arrow)
-
-# RIGHT: MathTex IS a VMobject — VGroup works
-equations = VGroup(MathTex(r"a"), MathTex(r"b"))
+# RIGHT: VGroup is fine for vector mobjects, including Text and MathTex
+label_group = VGroup(circle, Text("Label"), MathTex(r"x"))
 ```
 
-**Rule:** If the group contains any `Text()`, use `Group`. If it's all shapes or all `MathTex`, `VGroup` is fine.
+**Rule:** use `VGroup` for vector-only layout and styling. Use `Group` when the collection may contain raster images or other non-VMobjects.
 
 **FadeOut everything:** Always use `Group(*self.mobjects)`, not `VGroup(*self.mobjects)`:
 ```python
 self.play(FadeOut(Group(*self.mobjects)))  # safe for mixed types
 ```
 
-## Group save_state() / restore() Not Supported
+## Mixed Group save_state() / restore() Caution
 
-**Error:** `NotImplementedError: Please override in a child class.`
+When a collection mixes vector and raster/non-vector mobjects, broad group-level transforms and save/restore flows can be harder to reason about.
 
-**Cause:** `Group.save_state()` and `Group.restore()` are not implemented in Manim CE v0.20+. Only `VGroup` and individual `Mobject` subclasses support save/restore.
+Prefer a `VGroup` when everything is vector. For mixed groups, save/restore individual important objects or use local fade/shift transforms.
 
 ```python
-# WRONG: Group doesn't support save_state
-group = Group(circle, Text("label"))
-group.save_state()  # NotImplementedError!
+# Good for vector-only groups
+panel = VGroup(rectangle, Text("label"))
+panel.save_state()
+self.play(panel.animate.shift(RIGHT))
+self.play(Restore(panel))
 
-# RIGHT: use FadeIn with shift/scale instead of save_state/restore
-self.play(FadeIn(group, shift=UP * 0.3, scale=0.8))
-
-# RIGHT: or save/restore on individual VMobjects
-circle.save_state()
-self.play(circle.animate.shift(RIGHT))
-self.play(Restore(circle))
+# For mixed groups, keep state changes local and explicit
+img = ImageMobject("screenshot.png")
+caption = Text("caption")
+self.play(FadeIn(Group(img, caption), shift=UP * 0.3))
 ```
 
 ## letter_spacing Is Not a Valid Parameter

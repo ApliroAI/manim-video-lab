@@ -88,7 +88,7 @@ Creates a new mobject from scratch each frame. More expensive than `add_updater`
 
 ```python
 # Brace that follows a resizing square
-brace = always_redraw(Brace, square, UP)
+brace = always_redraw(lambda: Brace(square, UP))
 
 # Area under curve that updates as function changes
 area = always_redraw(lambda: axes.get_area(
@@ -97,7 +97,7 @@ area = always_redraw(lambda: axes.get_area(
 
 # Label that reconstructs its text
 counter = always_redraw(lambda: Text(
-    f"n = {int(x_tracker.get_value())}", font_size=24, font="Menlo"
+    f"n = {int(x_tracker.get_value())}", font_size=24, font="Noto Sans Mono"
 ).to_corner(UR))
 ```
 
@@ -121,7 +121,7 @@ self.play(tracker.animate.set_value(100), run_time=3)
 ### Variable: the labeled version
 
 ```python
-var = Variable(0, Text("x", font_size=24, font="Menlo"), num_decimal_places=2)
+var = Variable(0, Text("x", font_size=24, font="Noto Sans Mono"), num_decimal_places=2)
 self.add(var)
 self.play(var.tracker.animate.set_value(PI), run_time=2)
 # Displays: x = 3.14
@@ -168,7 +168,7 @@ Convert a one-shot animation into a continuous updater:
 from manim import turn_animation_into_updater
 
 # This would normally play once — now it loops forever
-turn_animation_into_updater(Rotating(gear, rate=PI/4))
+turn_animation_into_updater(Rotating(gear, radians=TAU, run_time=4, rate_func=linear))
 self.add(gear)
 self.wait(5)  # gear rotates for 5 seconds
 ```
@@ -231,7 +231,7 @@ node_b = Dot(RIGHT * 2, color=SECONDARY)
 edge = Line().add_updater(lambda m: m.put_start_and_end_on(
     node_a.get_center(), node_b.get_center()
 ))
-label = Text("edge", font_size=18, font="Menlo").add_updater(
+label = Text("edge", font_size=18, font="Noto Sans Mono").add_updater(
     lambda m: m.move_to(edge.get_center() + UP * 0.3)
 )
 
@@ -251,7 +251,7 @@ curve = always_redraw(lambda: axes.plot(
     x_range=[0, 2*PI], color=PRIMARY
 ))
 param_label = always_redraw(lambda: Text(
-    f"a = {a_tracker.get_value():.1f}", font_size=24, font="Menlo"
+    f"a = {a_tracker.get_value():.1f}", font_size=24, font="Noto Sans Mono"
 ).to_corner(UR))
 
 self.add(curve, param_label)

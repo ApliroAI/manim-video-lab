@@ -141,10 +141,12 @@ self.wait(2.0)
 # Dim-and-focus
 self.play(old_content.animate.set_opacity(0.3), FadeIn(new_content))
 
-# Clean exit
+# Semantic reset or final cleanup
 self.play(FadeOut(Group(*self.mobjects)), run_time=0.5)
 self.wait(0.3)
 ```
+
+Do not use full-scene fadeouts between adjacent beats of the same idea. Carry, dim, park, or transform context forward unless the plan declares a semantic reset.
 
 ## Reactive Mobjects: always_redraw()
 
@@ -152,7 +154,7 @@ Rebuild a mobject from scratch every frame — essential when its geometry depen
 
 ```python
 # Brace that follows a resizing square
-brace = always_redraw(Brace, square, UP)
+brace = always_redraw(lambda: Brace(square, UP))
 self.add(brace)
 self.play(square.animate.scale(2))  # brace auto-adjusts
 

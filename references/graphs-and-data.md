@@ -81,14 +81,17 @@ self.play(LaggedStart(*[GrowFromEdge(b, DOWN) for b in bars], lag_ratio=0.1))
 
 ```python
 # Before/After comparison
-before = BarChart(values=[3, 5, 2], bar_colors=[RED]*3).shift(LEFT * 3)
-after = BarChart(values=[8, 9, 7], bar_colors=[GREEN]*3).shift(RIGHT * 3)
+y_range = [0, 10, 2]  # shared scale; never let before/after auto-scale differently
+before = BarChart(values=[3, 5, 2], y_range=y_range, bar_colors=[RED]*3).shift(LEFT * 3)
+after = BarChart(values=[8, 9, 7], y_range=y_range, bar_colors=[GREEN]*3).shift(RIGHT * 3)
 self.play(Create(before)); self.wait(1)
 self.play(Create(after)); self.wait(1)
 arrow = Arrow(before.get_right(), after.get_left(), color=YELLOW)
 label = Text("+167%", font_size=36, color=YELLOW).next_to(arrow, UP)
 self.play(GrowArrow(arrow), Write(label))
 ```
+
+Keep comparison scales honest: shared axes/ranges, visible units, baseline still on screen, and a delta annotation that explains what changed.
 
 ## Graph / DiGraph — Graph Theory Visualization
 

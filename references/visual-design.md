@@ -4,12 +4,12 @@
 
 1. **Geometry Before Algebra** — Show the shape first, the equation second.
 2. **Opacity Layering** — PRIMARY=1.0, CONTEXT=0.4, GRID=0.15. Direct attention through brightness.
-3. **One New Idea Per Scene** — Each scene introduces exactly one concept.
+3. **One New Idea Per Beat** — Each beat introduces one semantic change; one scene may contain several connected beats when the scaffold stays continuous.
 4. **Spatial Consistency** — Same concept occupies the same screen region throughout.
 5. **Color = Meaning** — Assign colors to concepts, not mobjects. If velocity is blue, it stays blue.
 6. **Progressive Disclosure** — Show simplest version first, add complexity incrementally.
 7. **Transform, Don't Replace** — Use Transform/ReplacementTransform to show connections.
-8. **Breathing Room** — `self.wait(1.5)` minimum after showing something new.
+8. **Breathing Room** — Hold after each semantic landing; normal beats often need `0.5-1.5s`, and proof gates or final payoffs need longer.
 9. **Visual Weight Balance** — Don't cluster everything on one side.
 10. **Consistent Motion Vocabulary** — Pick a small set of animation types and reuse them.
 11. **Dark Background, Light Content** — #1C1C1C to #2D2B55 backgrounds maximize contrast.
@@ -60,7 +60,7 @@ BG="#0A0A0A"; PRIMARY="#00F5FF"; SECONDARY="#FF00FF"; ACCENT="#39FF14"
 
 ## Font Selection
 
-**Use monospace fonts for all text.** Manim's Pango text renderer produces broken kerning with proportional fonts (Helvetica, Inter, SF Pro, Arial) at all sizes and resolutions. Characters overlap and spacing is inconsistent. This is a fundamental Pango limitation, not a Manim bug.
+Prefer monospace fonts for labels, captions, code, and body text. Manim's Pango text renderer can produce inconsistent kerning with some proportional fonts in Docker, especially at small sizes.
 
 Monospace fonts have fixed character widths — zero kerning issues by design.
 
@@ -68,12 +68,12 @@ Monospace fonts have fixed character widths — zero kerning issues by design.
 
 | Use case | Font | Fallback |
 |----------|------|----------|
-| **All text (default)** | `"Menlo"` | `"Courier New"`, `"DejaVu Sans Mono"` |
-| Code, labels | `"JetBrains Mono"`, `"SF Mono"` | `"Menlo"` |
+| Labels, captions, body text | `"Noto Sans Mono"` | `"Monospace"`, `"DejaVu Sans Mono"` |
+| Code, labels | `"Noto Sans Mono"` | `"Monospace"` |
 | Math | Use `MathTex` (renders via LaTeX, not Pango) | — |
 
 ```python
-MONO = "Menlo"  # define once at top of file
+MONO = "Noto Sans Mono"  # Docker-safe; define once at top of file
 
 title = Text("Fourier Series", font_size=48, color=PRIMARY, weight=BOLD, font=MONO)
 label = Text("n=1: (4/pi) sin(x)", font_size=20, color=BLUE, font=MONO)
@@ -89,11 +89,11 @@ Large title text (font_size >= 48) with short strings (1-3 words) can use propor
 
 ### Font Availability
 
-- **macOS**: Menlo (pre-installed), SF Mono
-- **Linux**: DejaVu Sans Mono (pre-installed), Liberation Mono
-- **Cross-platform**: JetBrains Mono (install from jetbrains.com)
+- **Docker/Linux**: Noto Sans Mono, Monospace, DejaVu Sans Mono
+- **macOS host rendering**: Menlo and SF Mono are fine if the user renders outside Docker
+- **Cross-platform custom install**: JetBrains Mono
 
-`"Menlo"` is the safest default — pre-installed on macOS, and Linux systems fall back to DejaVu Sans Mono.
+`"Noto Sans Mono"` is the safest Docker default for this skill because it is available in the pinned Manim runtime and avoids font fallback warnings.
 
 ### Fine-Grained Text Control
 
@@ -101,13 +101,13 @@ Large title text (font_size >= 48) with short strings (1-3 words) can use propor
 
 ```python
 # Letter spacing (Pango units: 1/1024 of a point)
-MarkupText('<span letter_spacing="6000">HERMES</span>', font_size=18, font="Menlo")
+MarkupText('<span letter_spacing="6000">HERMES</span>', font_size=18, font="Noto Sans Mono")
 
 # Bold specific words
-MarkupText('This is <b>important</b>', font_size=24, font="Menlo")
+MarkupText('This is <b>important</b>', font_size=24, font="Noto Sans Mono")
 
 # Color specific words
-MarkupText('Red <span foreground="#FF6B6B">warning</span>', font_size=24, font="Menlo")
+MarkupText('Red <span foreground="#FF6B6B">warning</span>', font_size=24, font="Noto Sans Mono")
 ```
 
 ### Minimum Font Size

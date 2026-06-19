@@ -215,7 +215,7 @@ eq.set_color_by_tex("c", GREEN)
 Manim CE exposes `key_map`, `transform_mismatches`, and `fade_transform_mismatches` for `TransformMatchingTex`; do not use a `matched_keys` keyword. When matching is ambiguous, split important symbols into isolated tokens and map only the changed tokens.
 
 ```python
-kw = dict(font_size=72, t2c={"A": BLUE, "B": TEAL, "C": GREEN})
+kw = dict(font_size=72, tex_to_color_map={"A": BLUE, "B": TEAL, "C": GREEN})
 lines = [
     MathTex("A^2", "+", "B^2", "=", "C^2", **kw),
     MathTex("A^2", "=", "C^2", "-", "B^2", **kw),

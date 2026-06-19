@@ -88,7 +88,7 @@ FAST = 0.8; NORMAL = 1.5; SLOW = 2.5
 - [ ] No text overlap
 - [ ] Color constants used (not hardcoded)
 - [ ] Opacity layering applied
-- [ ] Clean exit at scene end
+- [ ] Scene exit or transition follows continuity architecture
 - [ ] No more than 5-6 elements visible at once
 
 ## Premium Beat Planning

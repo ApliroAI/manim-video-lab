@@ -172,9 +172,9 @@ class LongVideo(Scene):
 Render individual sections: `/path/to/manim-video/scripts/manim.sh --save_sections script.py LongVideo`
 This outputs separate video files per section — useful for long videos where you want to re-render only one part.
 
-## manim-voiceover Plugin (Recommended for Narrated Videos)
+## manim-voiceover Plugin (Optional Custom Runtime)
 
-The official `manim-voiceover` plugin integrates TTS directly into scene code, auto-syncing animation duration to voiceover length. This is significantly cleaner than the manual ffmpeg muxing approach above.
+The official `manim-voiceover` plugin integrates TTS directly into scene code, auto-syncing animation duration to voiceover length. It is not included in the default Docker runtime for this skill. Use it only after building a custom Docker image that installs the plugin; otherwise use the manual ffmpeg muxing workflow above.
 
 ### Installation
 
@@ -238,4 +238,4 @@ with self.voiceover(text='This is a <bookmark mark="circle"/>circle.') as tracke
     self.play(Create(Circle()), run_time=tracker.time_until_bookmark("circle", limit=1))
 ```
 
-This is the recommended approach for any video with narration. The manual ffmpeg muxing workflow above is still useful for adding background music or post-production audio mixing.
+This is the cleanest approach for narration when the custom runtime includes the plugin. The manual ffmpeg muxing workflow above remains the portable default.

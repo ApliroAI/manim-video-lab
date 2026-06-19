@@ -24,7 +24,7 @@ self.play(FadeOut(highlight))
 ```python
 eq = MathTex(r"E", r"=", r"m", r"c^2")
 box = SurroundingRectangle(eq[2:], color=YELLOW, buff=0.1)  # highlight "mc²"
-label = Text("mass-energy", font_size=18, font="Menlo", color=YELLOW)
+label = Text("mass-energy", font_size=18, font="Noto Sans Mono", color=YELLOW)
 label.next_to(box, DOWN, buff=0.2)
 self.play(Create(box), FadeIn(label))
 ```
@@ -101,7 +101,7 @@ arrow = CurvedArrow(
 ```python
 # LabeledArrow: arrow with built-in text label
 arr = LabeledArrow(
-    Text("gradient", font_size=16, font="Menlo"),
+    Text("gradient", font_size=16, font="Noto Sans Mono"),
     start=point_a, end=point_b, color=RED
 )
 ```
@@ -199,4 +199,4 @@ Annotations should follow a rhythm:
 2. **Hold** — viewer reads and understands (self.wait)
 3. **Disappear** — clear the stage for the next thing (FadeOut)
 
-Never leave annotations on screen indefinitely — they become visual noise once their purpose is served.
+Do not leave temporary annotations on screen indefinitely; they become visual noise once their purpose is served. Persistent notes are different: if the director packet declares a memory rail, inspector, or protected overlay, park or dim that information intentionally instead of fading it as a temporary annotation.

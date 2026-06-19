@@ -20,7 +20,7 @@ Before writing any Manim code:
 - [ ] Number-heavy or graph-heavy scenes declare scaffold, driver, live dependency layer, protected inspector, attention gate, continuity transform, read holds, precision policy, and memory rail policy
 - [ ] Pre-code gates in `preflight-gates.md` pass
 - [ ] Color palette defined with meaning assignments (`PRIMARY` = main concept, etc.)
-- [ ] `MONO = "Menlo"` set as the font constant
+- [ ] `MONO = "Noto Sans Mono"` set as the Docker-safe font constant
 - [ ] Target resolution and aspect ratio decided
 
 ## Text Quality
@@ -55,7 +55,7 @@ if text.width > config.frame_width - 1.0:
 
 ```python
 # RULE: Define MONO once, use everywhere
-MONO = "Menlo"
+MONO = "Noto Sans Mono"
 
 # WRONG: mixing fonts
 Text("Title", font="Helvetica")
@@ -99,14 +99,14 @@ Empty scenes look unfinished. If the main content is small, add context:
 - A dimmed grid/axes behind the content
 - A title/subtitle at the top
 - A source citation at the bottom
-- Decorative geometry at low opacity
+- Low-opacity structural context that helps orientation
 
 ### Maximum simultaneous elements
 
 **Hard limit: 6 actively visible elements.** Beyond that, the viewer can't track everything. If you need more:
 - Dim old elements to opacity 0.3
 - Remove elements that have served their purpose
-- Split into two scenes
+- Split into two beats or scenes with a state handoff
 
 ## Animation Quality
 
@@ -123,13 +123,15 @@ Empty scenes look unfinished. If the main content is small, add context:
 - **Continuity**: old context is dimmed, parked, or transformed forward instead of repeatedly deleted
 - **Hero landing**: final result is sealed, readable, and held long enough to remember
 
-### Variety audit
+### Continuity and variation audit
 
-Check that no two consecutive scenes use the exact same:
-- Animation type (if Scene 3 uses Write for everything, Scene 4 should use FadeIn or Create)
-- Color emphasis (rotate through palette colors)
-- Layout (center, left-right, grid — alternate)
-- Pacing (if Scene 2 was slow and deliberate, Scene 3 can be faster)
+Check that variation supports meaning instead of fighting continuity:
+
+- Semantic colors keep their meaning across scenes and beats.
+- The same concept stays in the same region unless a scene split or camera move has a stated reason.
+- Repeated motion vocabulary is acceptable when it teaches the same relationship.
+- New layouts, colors, or animation styles appear only for a new scene family, contrast, density fallback, or semantic reset.
+- Pacing varies by beat role while preserving read holds and final payoff.
 
 ### Tempo curve
 
@@ -148,8 +150,9 @@ Scene 5: Slow (conclusion, key takeaway)
 ### Transition quality
 
 Between scenes:
-- **Clean exit**: `self.play(FadeOut(Group(*self.mobjects)), run_time=0.5)`
-- **Brief pause**: `self.wait(0.3)` after fadeout, before next scene's first animation
+- **Continuity first**: carry, park, or transform context forward when scenes continue the same idea
+- **Semantic reset only**: use `self.play(FadeOut(Group(*self.mobjects)), run_time=0.5)` when the plan declares a reset or final cleanup
+- **Brief pause**: `self.wait(0.3)` after a reset fadeout, before the next scene's first animation
 - **Never hard-cut**: always animate the transition
 
 ## Color Quality
@@ -192,7 +195,7 @@ Once a color is assigned a meaning, it keeps that meaning for the entire video:
 When showing a number changing:
 ```python
 # GOOD: DecimalNumber with smooth animation
-counter = DecimalNumber(0, font_size=48, num_decimal_places=0, font="Menlo")
+counter = DecimalNumber(0, font_size=48, num_decimal_places=0, font="Noto Sans Mono")
 self.play(counter.animate.set_value(1000), run_time=3, rate_func=rush_from)
 
 # BAD: Text that jumps between values
@@ -209,7 +212,7 @@ Before running `/path/to/manim-video/scripts/manim.sh -qh` or `scripts\manim.ps1
 - [ ] No text smaller than font_size=18
 - [ ] No text using proportional fonts (use monospace)
 - [ ] buff >= 0.5 on all `.to_edge()` calls
-- [ ] Clean exit (FadeOut all) at end of every scene
+- [ ] Scene ending matches continuity architecture: carry/park/transform forward, or clean exit only for semantic reset/final cleanup
 - [ ] `self.wait()` after every reveal
 - [ ] One focal winner per beat; non-focus context dimmed or parked
 - [ ] Camera moves have semantic purpose and restore context when needed

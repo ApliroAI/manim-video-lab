@@ -93,24 +93,24 @@ mob.to_corner(UL, buff=0.5)               # corner
 
 ## VGroup vs Group
 
-**VGroup** is for collections of shapes (VMobjects only — Circle, Square, Arrow, Line, MathTex):
+**VGroup** is for vector mobjects (`VMobject` subclasses): shapes, lines, arrows, `Text`, `Tex`, and `MathTex`.
 ```python
-shapes = VGroup(circle, square, arrow)
-shapes.arrange(DOWN, buff=0.5)
-shapes.set_color(BLUE)
+label = Text("Label", font_size=20).next_to(circle, DOWN)
+labeled_shape = VGroup(circle, label)
+labeled_shape.arrange(DOWN, buff=0.25)
 ```
 
-**Group** is for mixed collections (Text + shapes, or any Mobject types):
+**Group** is for mixed collections that include non-vector mobjects such as `ImageMobject`:
 ```python
-# Text objects are Mobjects, not VMobjects — use Group when mixing
-labeled_shape = Group(circle, Text("Label").next_to(circle, DOWN))
-labeled_shape.move_to(ORIGIN)
+img = ImageMobject("screenshot.png")
+mixed = Group(img, Text("Caption", font_size=20))
+mixed.move_to(ORIGIN)
 
 # FadeOut everything on screen (may contain mixed types)
 self.play(FadeOut(Group(*self.mobjects)))
 ```
 
-**Rule: if your group contains any `Text()` objects, use `Group`, not `VGroup`.** VGroup will raise a TypeError on Manim CE v0.20+. MathTex and Tex are VMobjects and work with VGroup.
+**Rule:** use `VGroup` for vector-only layout and styling. Use `Group` when the collection may contain raster images or other non-VMobjects.
 
 Both support `arrange()`, `arrange_in_grid()`, `set_opacity()`, `shift()`, `scale()`, `move_to()`.
 
@@ -194,7 +194,7 @@ img.set_height(3).to_edge(RIGHT)
 self.play(FadeIn(img))
 ```
 
-Note: images cannot be animated with `.animate` (they're raster, not vector). Use `FadeIn`/`FadeOut` and `shift`/`scale` only.
+Note: images are raster mobjects. They can be faded, moved, scaled, and positioned, including `img.animate.shift(...)` or `img.animate.scale(...)`. They cannot be reshaped like vector geometry, styled with `set_fill`/`set_stroke`, or reliably morphed by point-level transforms.
 
 ## Variable — Auto-Updating Display
 
@@ -282,8 +282,8 @@ text = Text(
 
 # Different fonts per word (t2f = text-to-font)
 text = Text(
-    "Use Menlo for code and Inter for prose",
-    t2f={"Menlo": "Menlo", "Inter": "Inter"}
+    "Use mono for code and sans for prose",
+    t2f={"mono": "Noto Sans Mono", "sans": "Noto Sans"}
 )
 
 # Italic/slant per word (t2s = text-to-slant)
