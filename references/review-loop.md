@@ -18,7 +18,7 @@ Use this when the agent, model, or tool can inspect the rendered `.mp4` directly
 Ask for a strict review:
 
 ```markdown
-Review `final.mp4` as an educational Manim animation.
+Review `outputs/final.mp4` or `final.mp4` as an educational Manim animation.
 Return PASS or REVISE.
 If REVISE, list at most 5 issues with timestamp, severity, why it hurts understanding, and the exact code-level fix.
 Prioritize readability, pacing, attention focus, object overlap, camera framing, motion that feels purposeful/alive, and whether the final landing feels earned.
@@ -35,11 +35,13 @@ The ffmpeg wrapper runs inside Docker, but outputs are written into the mounted 
 
 Prefer semantic sampling over blind sampling when a director packet or beat list exists. Include frames from the hook, each dense reveal, each camera extreme, each comparison/evidence landing, and the final payoff. Blind interval sampling is acceptable as a fallback, but it can miss the exact moment where a camera crop, overlap, or rushed reveal breaks understanding.
 
+The examples assume the final stitched video is `outputs/final.mp4`. If the project intentionally wrote the final video elsewhere, replace that input path only; keep review frames in `review-frames/`.
+
 macOS, Linux, WSL, or Git Bash:
 
 ```bash
 mkdir -p review-frames
-/path/to/manim-video/scripts/ffmpeg.sh -y -i final.mp4 -vf "fps=1/2,scale=1280:-1" review-frames/frame_%04d.jpg
+/path/to/manim-video/scripts/ffmpeg.sh -y -i outputs/final.mp4 -vf "fps=1/2,scale=1280:-1" review-frames/frame_%04d.jpg
 /path/to/manim-video/scripts/ffmpeg.sh -y -framerate 1 -pattern_type glob -i "review-frames/frame_*.jpg" -vf "scale=320:-1,tile=4x3" review-frames/contact_sheet.jpg
 ```
 
@@ -47,7 +49,7 @@ Windows PowerShell:
 
 ```powershell
 New-Item -ItemType Directory -Force review-frames
-& "C:\path\to\manim-video\scripts\ffmpeg.ps1" -y -i final.mp4 -vf "fps=1/2,scale=1280:-1" review-frames/frame_%04d.jpg
+& "C:\path\to\manim-video\scripts\ffmpeg.ps1" -y -i outputs/final.mp4 -vf "fps=1/2,scale=1280:-1" review-frames/frame_%04d.jpg
 & "C:\path\to\manim-video\scripts\ffmpeg.ps1" -y -framerate 1 -pattern_type glob -i "review-frames/frame_*.jpg" -vf "scale=320:-1,tile=4x3" review-frames/contact_sheet.jpg
 ```
 
@@ -56,7 +58,7 @@ If glob input is unavailable in the local ffmpeg build, review the numbered fram
 For longer videos, extract fewer frames:
 
 ```bash
-/path/to/manim-video/scripts/ffmpeg.sh -y -i final.mp4 -vf "fps=1/5,scale=1280:-1" review-frames/frame_%04d.jpg
+/path/to/manim-video/scripts/ffmpeg.sh -y -i outputs/final.mp4 -vf "fps=1/5,scale=1280:-1" review-frames/frame_%04d.jpg
 ```
 
 Review prompt for extracted frames:

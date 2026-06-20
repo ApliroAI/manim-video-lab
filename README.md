@@ -146,13 +146,15 @@ Production render:
 Stitch scenes:
 
 ```bash
-/path/to/manim-video/scripts/ffmpeg.sh -y -f concat -safe 0 -i concat.txt -c copy final.mp4
+mkdir -p outputs
+/path/to/manim-video/scripts/ffmpeg.sh -y -f concat -safe 0 -i concat.txt -c copy outputs/final.mp4
 ```
 
 Windows PowerShell:
 
 ```powershell
-& "C:\path\to\manim-video\scripts\ffmpeg.ps1" -y -f concat -safe 0 -i concat.txt -c copy final.mp4
+New-Item -ItemType Directory -Force outputs
+& "C:\path\to\manim-video\scripts\ffmpeg.ps1" -y -f concat -safe 0 -i concat.txt -c copy outputs/final.mp4
 ```
 
 Useful overrides:
@@ -218,6 +220,17 @@ class HelloManim(Scene):
 ```
 
 The output appears under `media/videos/script/480p15/HelloManim.mp4`.
+
+## Output Hygiene
+
+The Docker wrappers remove the container after each run, but files written inside `/manim` are written to the local project directory and persist. Manim writes draft scene renders and caches under `media/`; ffmpeg writes wherever the output path points.
+
+Recommended convention:
+
+- Keep final/shareable files under `outputs/`, such as `outputs/final.mp4`.
+- Treat `media/` as generated render output/cache that can be deleted and regenerated.
+- Treat `review-frames/`, `concat.txt`, and `audio_concat.txt` as temporary review/stitching artifacts.
+- Keep `script.py`, `plan.md`, source assets, narration audio, and approved files under `outputs/`.
 
 ## Notes
 

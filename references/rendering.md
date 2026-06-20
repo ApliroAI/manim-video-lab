@@ -61,58 +61,73 @@ The Bash and PowerShell wrappers accept the same Manim/ffmpeg arguments. For Win
 ```
 media/videos/script/480p15/Scene1_Intro.mp4
 media/images/script/Scene1_Intro.png  (from -s flag)
+outputs/final.mp4                     (recommended stitched export)
 ```
+
+The Docker wrappers run containers with `--rm`, so container-internal scratch files disappear after each command. The current project directory is mounted at `/manim`; anything Manim or ffmpeg writes there persists on the local machine.
+
+Generated local artifacts:
+
+- `media/`: Manim-generated videos, images, TeX cache, and partial renders. Safe to delete when you want a clean rerender.
+- `outputs/`: recommended home for final/shareable `.mp4`, `.gif`, and narrated exports.
+- `review-frames/`: temporary frame-review output; delete after the review loop.
+- `concat.txt` and `audio_concat.txt`: temporary ffmpeg manifests; recreate as needed.
+
+Do not delete source files such as `script.py`, `plan.md`, source images/PDFs, narration audio, or approved final exports unless the user explicitly asks.
 
 ## Stitching with ffmpeg
 
 macOS, Linux, WSL, or Git Bash:
 
 ```bash
+mkdir -p outputs
 cat > concat.txt << 'EOF'
 file 'media/videos/script/480p15/Scene1_Intro.mp4'
 file 'media/videos/script/480p15/Scene2_Core.mp4'
 EOF
-/path/to/manim-video/scripts/ffmpeg.sh -y -f concat -safe 0 -i concat.txt -c copy final.mp4
+/path/to/manim-video/scripts/ffmpeg.sh -y -f concat -safe 0 -i concat.txt -c copy outputs/final.mp4
 ```
 
 Windows PowerShell:
 
 ```powershell
+New-Item -ItemType Directory -Force outputs
 @'
 file 'media/videos/script/480p15/Scene1_Intro.mp4'
 file 'media/videos/script/480p15/Scene2_Core.mp4'
 '@ | Set-Content concat.txt
-& "C:\path\to\manim-video\scripts\ffmpeg.ps1" -y -f concat -safe 0 -i concat.txt -c copy final.mp4
+& "C:\path\to\manim-video\scripts\ffmpeg.ps1" -y -f concat -safe 0 -i concat.txt -c copy outputs/final.mp4
 ```
 
 ## Add Voiceover
 
 ```bash
 # Mux narration
-/path/to/manim-video/scripts/ffmpeg.sh -y -i final.mp4 -i narration.mp3 -c:v copy -c:a aac -b:a 192k -shortest final_narrated.mp4
+/path/to/manim-video/scripts/ffmpeg.sh -y -i outputs/final.mp4 -i narration.mp3 -c:v copy -c:a aac -b:a 192k -shortest outputs/final_narrated.mp4
 
 # Concat per-scene audio first
 cat > audio_concat.txt << 'EOF'
 file 'audio/scene1.mp3'
 file 'audio/scene2.mp3'
 EOF
-/path/to/manim-video/scripts/ffmpeg.sh -y -f concat -safe 0 -i audio_concat.txt -c copy full_narration.mp3
+/path/to/manim-video/scripts/ffmpeg.sh -y -f concat -safe 0 -i audio_concat.txt -c copy outputs/full_narration.mp3
 ```
 
 ## Add Background Music
 
 ```bash
-/path/to/manim-video/scripts/ffmpeg.sh -y -i final.mp4 -i music.mp3 \
+/path/to/manim-video/scripts/ffmpeg.sh -y -i outputs/final.mp4 -i music.mp3 \
   -filter_complex "[1:a]volume=0.15[bg];[0:a][bg]amix=inputs=2:duration=shortest" \
-  -c:v copy final_with_music.mp4
+  -c:v copy outputs/final_with_music.mp4
 ```
 
 ## GIF Export
 
 ```bash
+mkdir -p outputs
 /path/to/manim-video/scripts/ffmpeg.sh -y -i scene.mp4 \
   -vf "fps=15,scale=640:-1:flags=lanczos,split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse" \
-  output.gif
+  outputs/output.gif
 ```
 
 ## Aspect Ratios
@@ -127,11 +142,29 @@ EOF
 1. Draft render all scenes at `-ql`
 2. Preview stills at key moments (`-s`)
 3. Fix and re-render only broken scenes
-4. Stitch with ffmpeg
+4. Stitch with ffmpeg into `outputs/`
 5. Review stitched output with `review-loop.md`
 6. Fix only concrete review issues and rerender affected scenes
 7. Production render at `-qh`
 8. Re-stitch + add audio
+
+After acceptance, clean temporary review/stitch artifacts if the user wants a tidy project:
+
+```bash
+rm -rf review-frames
+rm -f concat.txt audio_concat.txt
+# Optional cache reset; rerenders will recreate this:
+rm -rf media
+```
+
+PowerShell:
+
+```powershell
+Remove-Item -Recurse -Force review-frames -ErrorAction SilentlyContinue
+Remove-Item -Force concat.txt,audio_concat.txt -ErrorAction SilentlyContinue
+# Optional cache reset; rerenders will recreate this:
+Remove-Item -Recurse -Force media -ErrorAction SilentlyContinue
+```
 
 ## manim.cfg — Project Configuration
 
