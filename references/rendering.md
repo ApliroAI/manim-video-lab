@@ -73,7 +73,29 @@ Generated local artifacts:
 - `review-frames/`: temporary frame-review output; delete after the review loop.
 - `concat.txt` and `audio_concat.txt`: temporary ffmpeg manifests; recreate as needed.
 
+Final-output rule:
+
+- Always leave the accepted user-facing video under `outputs/`.
+- For stitched videos, write directly to `outputs/final.mp4`.
+- For a single-scene video, copy the accepted Manim render from `media/videos/...` to `outputs/<descriptive-name>.mp4` or `outputs/final.mp4`.
+- Treat `media/videos/...` as Manim's cache/render tree, not the final path to hand off to the user.
+- Do not copy final videos into hidden tool-specific folders such as `.gemini/.../brain`, `.codex/`, or `.agents/` unless the host UI explicitly requires that for artifact embedding. If such a copy is required, mention it as a secondary copy and still provide the project-local `outputs/...` path.
+
 Do not delete source files such as `script.py`, `plan.md`, source images/PDFs, narration audio, or approved final exports unless the user explicitly asks.
+
+Single-scene final export:
+
+```bash
+mkdir -p outputs
+cp media/videos/script/1080p60/SceneName.mp4 outputs/final.mp4
+```
+
+PowerShell:
+
+```powershell
+New-Item -ItemType Directory -Force outputs
+Copy-Item media\videos\script\1080p60\SceneName.mp4 outputs\final.mp4 -Force
+```
 
 ## Stitching with ffmpeg
 
@@ -148,7 +170,7 @@ mkdir -p outputs
 7. Production render at `-qh`
 8. Re-stitch + add audio
 
-After acceptance, clean temporary review/stitch artifacts if the user wants a tidy project:
+After acceptance, clean temporary review/stitch artifacts before final handoff. Ask before deleting `media/`, because it is large but useful for rerenders.
 
 ```bash
 rm -rf review-frames

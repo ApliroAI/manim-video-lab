@@ -148,8 +148,10 @@ Docker runs with `--rm`, so the container is removed after each wrapper command.
 
 Keep generated files organized:
 - Put final/shareable videos under `outputs/`, not loose in the project root.
-- Treat `media/` as Manim's generated render cache/output; it can be deleted and regenerated.
-- Treat `review-frames/`, `concat.txt`, and `audio_concat.txt` as temporary review/stitching artifacts.
+- After an accepted single-scene render, copy the chosen Manim render from `media/videos/...` into `outputs/` and present that `outputs/...` file as the primary final path.
+- Treat `media/` as Manim's generated render cache/output, not the canonical final location; it can be deleted and regenerated.
+- Treat `review-frames/`, `concat.txt`, and `audio_concat.txt` as temporary review/stitching artifacts. Remove or overwrite them before final handoff so stale review frames do not accumulate.
+- Do not copy videos into hidden tool or agent cache directories such as `.gemini/.../brain`, `.codex/`, `.agents/`, or UI-specific artifact stores unless the host tool explicitly requires an embedded artifact. If a host tool creates a secondary artifact copy, disclose it as secondary and keep `outputs/` as the user-facing source of truth.
 - Do not delete `script.py`, `plan.md`, source assets, narration files, or final files under `outputs/` unless the user explicitly asks.
 
 ## Creative Direction

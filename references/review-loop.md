@@ -31,15 +31,16 @@ Accept only actionable feedback. Ignore vague comments like "make it more dynami
 
 Use this when the model cannot inspect video directly. Extract representative frames with the ffmpeg wrapper, then review those images.
 
-The ffmpeg wrapper runs inside Docker, but outputs are written into the mounted project directory. That means `review-frames/` appears beside the user's Manim project files, not only inside the container. These files are temporary and should be deleted after review unless the user asks to keep them.
+The ffmpeg wrapper runs inside Docker, but outputs are written into the mounted project directory. That means `review-frames/` appears beside the user's Manim project files, not only inside the container. These files are temporary and should be cleared before each extraction and deleted after review unless the user asks to keep them.
 
 Prefer semantic sampling over blind sampling when a director packet or beat list exists. Include frames from the hook, each dense reveal, each camera extreme, each comparison/evidence landing, and the final payoff. Blind interval sampling is acceptable as a fallback, but it can miss the exact moment where a camera crop, overlap, or rushed reveal breaks understanding.
 
-The examples assume the final stitched video is `outputs/final.mp4`. If the project intentionally wrote the final video elsewhere, replace that input path only; keep review frames in `review-frames/`.
+The examples assume the final stitched video is `outputs/final.mp4`. If the project intentionally wrote the final video elsewhere, replace that input path only; keep review frames in `review-frames/` and do not use hidden tool/cache folders for review output.
 
 macOS, Linux, WSL, or Git Bash:
 
 ```bash
+rm -rf review-frames
 mkdir -p review-frames
 /path/to/manim-video/scripts/ffmpeg.sh -y -i outputs/final.mp4 -vf "fps=1/2,scale=1280:-1" review-frames/frame_%04d.jpg
 /path/to/manim-video/scripts/ffmpeg.sh -y -framerate 1 -pattern_type glob -i "review-frames/frame_*.jpg" -vf "scale=320:-1,tile=4x3" review-frames/contact_sheet.jpg
@@ -48,6 +49,7 @@ mkdir -p review-frames
 Windows PowerShell:
 
 ```powershell
+Remove-Item -Recurse -Force review-frames -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force review-frames
 & "C:\path\to\manim-video\scripts\ffmpeg.ps1" -y -i outputs/final.mp4 -vf "fps=1/2,scale=1280:-1" review-frames/frame_%04d.jpg
 & "C:\path\to\manim-video\scripts\ffmpeg.ps1" -y -framerate 1 -pattern_type glob -i "review-frames/frame_*.jpg" -vf "scale=320:-1,tile=4x3" review-frames/contact_sheet.jpg
@@ -72,7 +74,7 @@ Focus on text overlap, tiny labels, crowded frames, weak focal hierarchy, incons
 
 Frame review cannot judge motion quality perfectly. If the frames pass but the video may still feel rushed, inspect timestamps around dense beats, camera moves, and live-driver moments, or ask a video-capable model/user to review the `.mp4`.
 
-Clean up temporary frames after the final review pass:
+Clean up temporary frames after the final review pass. Do this before the final answer unless the user explicitly asked to keep review evidence:
 
 macOS, Linux, WSL, or Git Bash:
 

@@ -228,8 +228,10 @@ The Docker wrappers remove the container after each run, but files written insid
 Recommended convention:
 
 - Keep final/shareable files under `outputs/`, such as `outputs/final.mp4`.
-- Treat `media/` as generated render output/cache that can be deleted and regenerated.
-- Treat `review-frames/`, `concat.txt`, and `audio_concat.txt` as temporary review/stitching artifacts.
+- For single-scene renders, copy the accepted Manim render from `media/videos/...` into `outputs/` before handoff.
+- Treat `media/` as generated render output/cache, not the canonical final location; it can be deleted and regenerated.
+- Treat `review-frames/`, `concat.txt`, and `audio_concat.txt` as temporary review/stitching artifacts. Clear `review-frames/` before new frame extraction and delete it after final review.
+- Avoid copying final videos into hidden tool-specific cache folders unless the host UI requires an embedded artifact. If a tool creates that secondary copy, keep `outputs/` as the primary project-local location.
 - Keep `script.py`, `plan.md`, source assets, narration audio, and approved files under `outputs/`.
 
 ## Notes
