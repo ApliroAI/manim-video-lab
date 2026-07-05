@@ -168,7 +168,7 @@ Convert a one-shot animation into a continuous updater:
 from manim import turn_animation_into_updater
 
 # This would normally play once — now it loops forever
-turn_animation_into_updater(Rotating(gear, radians=TAU, run_time=4, rate_func=linear))
+turn_animation_into_updater(Rotating(gear, angle=TAU, run_time=4, rate_func=linear))
 self.add(gear)
 self.wait(5)  # gear rotates for 5 seconds
 ```

@@ -65,6 +65,48 @@ counter = DecimalNumber(0, font_size=72, num_decimal_places=0)
 self.play(counter.animate.set_value(1000), run_time=3, rate_func=rush_from)
 ```
 
+## Animated Numbers Craft
+
+Numbers are protagonists in number-heavy videos, and they have their own choreography rules. A jittering, over-precise, or arbitrarily-paced readout quietly destroys trust in the whole scene.
+
+**Anti-jitter: pin the growing edge, and reserve room for growth.** A `DecimalNumber` recenters every time its digit count changes, so a live counter visibly shudders. Fix the edge that should stay put — and lay out the panel at the *widest expected value*, or the growing digits will run off-frame:
+
+```python
+readout = DecimalNumber(0, num_decimal_places=2, edge_to_fix=LEFT)  # grows rightward, label side stays pinned
+label = MathTex("dx=")
+readout.set_value(888.88)                                            # widest value this scene will show
+inspector = VGroup(label, readout).arrange(RIGHT, buff=0.15).to_corner(UR)
+readout.set_value(0)                                                 # reset; left edge stays where placed
+```
+
+`edge_to_fix=LEFT` is the single most important unknown parameter for stable inspectors. Use `edge_to_fix=RIGHT` for values anchored near the right frame edge (they grow leftward, into the frame) and for right-aligned value columns.
+
+**Precision policy, declared once.** Decide decimals, sign, units, and grouping before animating, and never let a value flicker between formats mid-scene:
+
+```python
+delta = DecimalNumber(0, num_decimal_places=1, include_sign=True, unit=r"\%")  # +4.2%
+big = DecimalNumber(0, num_decimal_places=0, group_with_commas=True)            # 1,048,576
+```
+
+Count integers to integers — animating a user count through `847.3` reads as fake. If the true value is approximate, either show honest decimals throughout or say `\approx` in the label.
+
+**Counter psychology.** `rate_func` on a counting number is part of its meaning:
+
+- `rush_from` for value landings — the count sprints out of the gate and settles onto the target, which makes the *final* value the event.
+- `linear` for clocks, timers, and measurement sweeps — constant speed reads as honest measurement.
+- Never bouncy easing on a quantity; overshooting a number and coming back reads as a lie.
+
+**The number landing.** A key metric earns the full landing treatment — count up, pulse, seal:
+
+```python
+self.play(ChangeDecimalToValue(counter, 1000), run_time=2.5, rate_func=rush_from)
+self.play(counter.animate.scale(1.08), rate_func=there_and_back, run_time=0.5)
+self.play(Create(SurroundingRectangle(counter, color=ACCENT, buff=0.2)))
+self.wait(1.5)
+```
+
+**Numbers converging is an argument.** When a readout is driven by a tracker, its convergence toward a limit *is* the mathematical claim — let the viewer watch `2.847 → 2.093 → 2.001` under a long linear sweep, then let the symbolic step close the gap the numbers cannot (`\lim` lands exactly where the digits were heading). This numeric-witness-then-symbolic-close pattern is the backbone of engaging limit, convergence, and approximation scenes — see the full worked example in `worked-example.md` and the approximation ladder in `source-backed-patterns.md`.
+
 ## Algorithm Visualization Pattern
 
 ```python
@@ -76,6 +118,8 @@ bars = VGroup(*[
 self.play(LaggedStart(*[GrowFromEdge(b, DOWN) for b in bars], lag_ratio=0.1))
 # Highlight, swap, etc.
 ```
+
+For real algorithm videos — swap/compare choreography, pointer motion, traversal wavefronts, synced pseudocode panels, and step-trace-driven scenes — use `algorithm-choreography.md`. This file covers the chart/plot primitives only.
 
 ## Data Story Pattern
 
@@ -105,7 +149,7 @@ g = Graph(
     layout="spring",  # or "circular", "kamada_kawai", "planar", "tree"
     labels=True,
     vertex_config={"fill_color": PRIMARY},
-    edge_config={"stroke_color": SUBTLE},
+    edge_config={"stroke_color": GREY_B},
 )
 self.play(Create(g))
 

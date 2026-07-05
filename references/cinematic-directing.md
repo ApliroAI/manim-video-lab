@@ -2,6 +2,8 @@
 
 Use this when the user asks for output that feels premium, dynamic, alive, research-teaser-like, or world-class. The goal is not more effects. The goal is stronger direction: one clear idea at a time, meaningful motion, readable hierarchy, and a memorable landing.
 
+This file is the beat-level doctrine. For the second-by-second rhythm — change cadence, hook architecture, overlap dial, camera fusion, and the retention audit — pair it with `attention-and-retention.md`. For algorithm and data-structure scenes, add `algorithm-choreography.md`. For the premium finish layer, end with `visual-polish.md`.
+
 ## Core Principle
 
 Plan semantic beats before choosing Manim calls.
@@ -78,6 +80,7 @@ Camera motion is rhetoric, not decoration.
 - Restore when context matters again.
 - Keep captions and inspectors readable while the world moves.
 - Never use random drift, constant push-ins, or zooms that hide necessary context.
+- **Never move the camera in a dead beat.** Fuse every frame move with the content change that motivates it, in the same `self.play(...)`. Zoom in when a specific computation or inspection begins; zoom out while new structure assembles or clutter clears; 2D moves run 1-2s, 3D establishing moves 3s+ (full trigger table in `attention-and-retention.md`).
 
 Useful grammar:
 
@@ -85,9 +88,13 @@ Useful grammar:
 frame = self.camera.frame
 frame.save_state()
 focus = VGroup(active_object, active_label)
-self.play(frame.animate.move_to(focus).set(width=max(4.0, focus.width * 1.5)), run_time=0.6)
+self.play(
+    frame.animate.move_to(focus).set(width=max(4.0, focus.width * 1.5)),
+    FadeIn(detail_labels, lag_ratio=0.1),   # fused with the content that motivates the move
+    run_time=1.2,
+)
 # local beat
-self.play(Restore(frame), run_time=0.5)
+self.play(Restore(frame), run_time=1.0)
 ```
 
 ## Attention Doctrine
@@ -107,6 +114,8 @@ Keep context visible but quiet:
 self.play(inactive.animate.set_opacity(0.25), active.animate.set_opacity(1.0), run_time=0.35)
 self.play(Circumscribe(active, color=ACCENT), run_time=0.6)
 ```
+
+Measured norms from the strongest source corpus: inactive context sits at 0.2-0.35 opacity (0.5 for half-receded), one explicit attention act lands every 2-4 `play()` calls, and a single `SurroundingRectangle` slides from term to term instead of spawning fresh ones. Flashes are punctuation for landings, not continuous narration.
 
 ## Motion Doctrine
 
@@ -160,6 +169,9 @@ Use commit -> hold -> next commit.
 - Hold 1.5-3.0s after proof gates, hard ideas, metric landings, and final hero results.
 - Repeated structures can accelerate after the viewer learns the pattern.
 - Avoid flat timing where every action uses the same `run_time`.
+- Insert one ~1s breath immediately before each key reveal: build the highlight, wait, then fire the transform.
+- Reserve one long continuous sweep (5-15s, `rate_func=linear` tracker or slow camera drift) per scene as the "watch it play out" moment; keep long contemplation holds for finished, self-explanatory images only.
+- Full quantified rhythm — cadence, overlap dial, dead-air limits, audit — in `attention-and-retention.md`.
 
 ## Hero Landing
 

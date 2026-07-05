@@ -229,6 +229,7 @@ Before running `/path/to/manim-video/scripts/manim.sh -qh` or `scripts\manim.ps1
 After stitching the final video:
 
 - [ ] Run the feedback loop in `review-loop.md` for non-trivial videos
+- [ ] Run the retention audit in `attention-and-retention.md`: freezedetect dead-air scan, metronome check, attention-act density, hook check, payoff check
 - [ ] Latest code has been rerendered after the final fix; do not accept stale review evidence
 - [ ] Contact sheet or direct video review shows no sparse, near-empty, low-contrast, edge-cropped, or static-unintended frames
 - [ ] Watch the complete video at 1x speed — does it feel rushed anywhere?

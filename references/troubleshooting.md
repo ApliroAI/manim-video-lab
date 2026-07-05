@@ -134,7 +134,7 @@ mob.resume_updating()
 
 **Too crowded**: Max 5-6 elements visible. Split into scenes or use opacity layering.
 
-**No breathing room**: `self.wait(1.5)` minimum after reveals, `self.wait(2.0)` for key moments.
+**No breathing room**: `self.wait(0.6)` to `self.wait(1.0)` after routine steps, `self.wait(1.5)` to `self.wait(2.0)` after key reveals and landings. Missing holds and uniform holds are both failures — see `attention-and-retention.md`.
 
 **Missing background color**: Set `self.camera.background_color = BG` in every scene.
 

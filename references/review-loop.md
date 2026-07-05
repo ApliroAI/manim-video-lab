@@ -88,9 +88,36 @@ Windows PowerShell:
 Remove-Item -Recurse -Force review-frames
 ```
 
+## Deterministic Motion Audit
+
+Before any frame review, measure dead air mechanically. `freezedetect` reports every span where the video is completely static:
+
+macOS, Linux, WSL, or Git Bash:
+
+```bash
+/path/to/manim-video/scripts/ffmpeg.sh -hide_banner -i outputs/final.mp4 \
+  -vf "freezedetect=n=0.0005:d=3" -map 0:v:0 -f null - 2>&1 | grep freeze
+```
+
+Windows PowerShell:
+
+```powershell
+& "C:\path\to\manim-video\scripts\ffmpeg.ps1" -hide_banner -i outputs/final.mp4 `
+  -vf "freezedetect=n=0.0005:d=3" -map 0:v:0 -f null - 2>&1 | Select-String freeze
+```
+
+Each hit prints `freeze_start`, `freeze_duration`, and `freeze_end` timestamps.
+
+Judge the hits against the retention contract in `attention-and-retention.md`:
+
+- A static span of `3-4s` is fine only when it is a declared read hold after a dense landing, proof gate, or payoff.
+- A static span over `~4s` with no narration doing the work is dead air. Fix it: shorten the hold, or keep one quiet live element (counter, trace, gentle driver) running during it.
+- Many hits close together mean the scene is a slide deck with transitions. Fix pacing at the beat level, not by trimming individual waits.
+- Zero hits on a long video can also be a smell: constant motion with no read holds. Check that landings still get their pause.
+
 ## Deterministic Visual Audit
 
-Before asking for subjective review, scan for objective visual smells. These checks can be done by watching the video, reviewing extracted frames, or using ffmpeg-generated contact sheets.
+After the motion audit, scan for objective visual smells. These checks can be done by watching the video, reviewing extracted frames, or using ffmpeg-generated contact sheets.
 
 Flag concrete issues:
 

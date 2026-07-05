@@ -56,17 +56,22 @@ Each beat is one `self.play()` call or a small group of simultaneous animations.
 | Object leaves the scene | `FadeOut`, `Uncreate`, `ShrinkToCenter` |
 | Static context that stays visible | `self.add()` (no animation) |
 
-## Pacing: the universal mistake is too fast
+## Pacing: two opposite mistakes
+
+Novice pacing fails in both directions: key landings get rushed, and routine steps get dragged. Giving *every* equation the full landing treatment produces sludge — a 10-step derivation at 2s + 2s per row is 40 seconds of monotone. Measured top-tier practice runs routine steps at ~1s + 1s and reserves the slow treatment for the few moments that earn it (`attention-and-retention.md`).
 
 ### Timing rules
 
-| Content type | Minimum on-screen time |
-|-------------|----------------------|
-| New equation appearing | 2.0s animation + 2.0s pause |
+| Content type | On-screen time |
+|-------------|----------------|
+| Routine step (one row of a derivation, next iteration of a loop) | 1.0-1.5s animation + 0.6-1.0s pause |
+| KEY equation landing (the result of the derivation) | 2.0s animation + 2.0s pause |
 | New concept label | 1.0s animation + 1.0s pause |
 | Key insight ("aha moment") | 2.5s animation + 3.0s pause |
 | Supporting annotation | 0.8s animation + 0.5s pause |
 | Scene transition (FadeOut all) | 0.5s animation + 0.3s pause |
+
+The distinction between routine and key is a directing decision, not a default: mark the 2-4 landing moments per scene in the plan, give them the slow tier, and keep everything else brisk.
 
 ### Breathing room
 

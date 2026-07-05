@@ -112,7 +112,8 @@ Default pacing: commit one semantic change, hold long enough to read it, then mo
 
 | Content | Duration |
 |---------|----------|
-| Title card | 3-5s |
+| Cold-open hook (concrete instance doing its job) | 5-15s |
+| Chapter/section card (mid-video only, never the opener) | 2-4s |
 | Concept introduction | 10-20s |
 | Equation reveal | 15-25s |
 | Algorithm step | 5-10s |

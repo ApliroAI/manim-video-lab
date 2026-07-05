@@ -256,7 +256,8 @@ self.play(FadeIn(mob, rate_func=running_start))
 self.play(mob.animate.shift(UP), rate_func=there_and_back_with_pause)
 
 # not_quite_there: stops at a fraction of the full animation
-self.play(FadeIn(mob, rate_func=not_quite_there(0.7)))
+# (first positional arg is the base rate function — pass the fraction by keyword)
+self.play(FadeIn(mob, rate_func=not_quite_there(proportion=0.7)))
 ```
 
 ## ShowIncreasingSubsets / ShowSubmobjectsOneByOne

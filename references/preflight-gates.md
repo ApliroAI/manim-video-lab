@@ -272,7 +272,7 @@ Check these deterministic visual smells:
 - **Merged elements**: objects technically fit but have collapsed whitespace, touching halos, or labels that visually fuse.
 - **Low visual contrast**: foreground is hard to read against background.
 - **Static clip**: there is almost no visible motion in a supposedly animated beat.
-- **Long static hold**: the video holds too long without a pedagogical reason.
+- **Long static hold**: the video holds too long without a pedagogical reason. Measure mechanically with the freezedetect scan in `review-loop.md`; judge hits against the retention contract in `attention-and-retention.md`.
 
 These are signals, not automatic design truth. Use them to find the timestamp, then patch the relevant beat, zone, focus, or pacing field.
 

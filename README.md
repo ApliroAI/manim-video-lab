@@ -28,9 +28,13 @@ Key quality references:
 
 - `references/director-packet.md` - portable Text2Animation-style directing contract.
 - `references/preflight-gates.md` - contract, prompt-preservation, LMIR, operator, source-anchor, direction-execution, assertion, visual-audit, and review gates.
+- `references/attention-and-retention.md` - quantified retention grammar mined from the 3Blue1Brown source corpus: change cadence, attention thread, camera fusion, overlap dial, hook architecture, and a deterministic dead-air audit.
 - `references/source-backed-patterns.md` - distilled Manim pattern atlas: stable scaffolds, live drivers, inspectors, memory rails, dual-space stages, state-space zooms, and template selection.
+- `references/algorithm-choreography.md` - logical motion for algorithm and data-structure videos: sync law, state-to-style contracts, swap/compare/traversal idioms, synced pseudocode panels, and step-trace-driven choreography.
 - `references/codegen-craft.md` - current-Manim implementation guardrails for token-safe morphs, rate functions, live dependencies, stable inspectors, protected lanes, and source anchors.
-- `references/review-loop.md` - direct video review or Docker/ffmpeg frame extraction fallback with bounded repair passes.
+- `references/visual-polish.md` - the premium finish layer: glow, sheen, spotlight dimmers, micro-motion, organic entrances, and a strict polish budget.
+- `references/worked-example.md` - a complete render-verified exemplar scene with its mini director packet, showing the full doctrine stack operating in ~100 lines.
+- `references/review-loop.md` - direct video review or Docker/ffmpeg frame extraction fallback with bounded repair passes, plus an ffmpeg freezedetect dead-air scan.
 
 Use cases:
 

@@ -24,6 +24,52 @@ self.camera.frame.save_state()             # save
 self.play(Restore(self.camera.frame))      # restore
 ```
 
+### Save, Zoom, Follow, Restore
+
+The core camera excursion: save the wide shot, punch in on the active object, optionally follow it, then restore so the viewer gets the whole map back.
+
+```python
+frame = self.camera.frame
+frame.save_state()
+
+focus = VGroup(active_object, active_label)  # frame semantic groups, not coordinates
+self.play(frame.animate.move_to(focus).set(width=max(4.0, focus.width * 1.5)), run_time=1.5)
+# ... local beat ...
+frame.add_updater(lambda m: m.move_to(dot))       # follow while the actor travels
+self.play(MoveAlongPath(dot, path), run_time=3, rate_func=linear)
+frame.clear_updaters()                             # always clear before other frame moves
+self.play(Restore(frame), run_time=1.5)
+```
+
+Rules: zoom only when semantic density rises, clear frame updaters before `Restore`, and never leave the payoff trapped in a close-up.
+
+### Follow Camera With Scale Compensation
+
+Aggressive zooms shrink stroke widths and markers into invisibility. Compensate from the frame height:
+
+```python
+h0 = frame.height
+base_h = dot.height
+frame.add_updater(lambda m: m.move_to(dot.get_center()))
+path.add_updater(lambda m: m.set_stroke(width=6 * frame.height / h0))
+dot.add_updater(lambda m: m.set_height(base_h * frame.height / h0))
+```
+
+The hero stays readable at any zoom level. Clear all three updaters when the excursion ends.
+
+### Travel Between Prebuilt Boards
+
+For multi-part explanations, prebuild boards side by side off-screen and move the camera across them instead of clearing and rebuilding. Continuity survives because the old board still exists — the camera is a navigator, not a reset button.
+
+```python
+board_a.move_to(ORIGIN)
+board_b.move_to(RIGHT * 16)          # one frame-width apart
+self.add(board_a, board_b)
+# ... work on board_a ...
+self.play(frame.animate.move_to(board_b), run_time=1.8)
+# board_a remains alive; travel back any time or frame both for comparison
+```
+
 ## ThreeDScene
 
 ```python

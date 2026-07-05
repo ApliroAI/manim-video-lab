@@ -129,7 +129,8 @@ mob.set_z_index(1)                         # layering
 ```python
 nl = NumberLine(x_range=[-3, 3, 1], length=8, include_numbers=True)
 table = Table([["A", "B"], ["C", "D"]], row_labels=[Text("R1"), Text("R2")])
-code = Code("example.py", tab_width=4, font_size=20, language="python")
+code = Code("example.py", language="python", tab_width=4,
+            paragraph_config={"font": "Noto Sans Mono", "font_size": 20})
 highlight = SurroundingRectangle(target, color=YELLOW, buff=0.2)
 bg = BackgroundRectangle(equation, fill_opacity=0.7, buff=0.2)
 ```
@@ -230,13 +231,13 @@ self.play(bullets[1].animate.set_color(YELLOW))
 
 ```python
 # Dashed line (asymptotes, construction lines)
-dashed = DashedLine(LEFT * 3, RIGHT * 3, color=SUBTLE, dash_length=0.15)
+dashed = DashedLine(LEFT * 3, RIGHT * 3, color=GREY_B, dash_length=0.15)
 
 # Angle marker between two lines
 line1 = Line(ORIGIN, RIGHT * 2)
 line2 = Line(ORIGIN, UP * 2 + RIGHT)
 angle = Angle(line1, line2, radius=0.5, color=YELLOW)
-angle_label = angle.get_value()  # returns the angle in radians
+angle_radians = angle.get_value()  # returns the angle in radians (a float, not a mobject)
 
 # Right angle marker
 right_angle = RightAngle(line1, Line(ORIGIN, UP * 2), length=0.3, color=WHITE)

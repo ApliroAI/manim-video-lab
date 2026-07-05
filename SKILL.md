@@ -27,9 +27,11 @@ This is educational cinema. Every frame teaches. Every animation reveals structu
 
 **Breathing room.** Every animation needs `self.wait()` after it. The viewer needs time to absorb what just appeared. Never rush from one animation to the next. A 2-second pause after a key reveal is never wasted.
 
+**Retention rhythm.** Something meaningful changes every 1-3 seconds, but only one thing owns attention at a time. No static span over ~4 seconds without a declared reason; no metronomic identical timings; one ~1s breath before each key reveal; finished results shrink to a corner instead of vanishing. The quantified rules and audit live in `references/attention-and-retention.md`.
+
 **Cohesive visual language.** All scenes share a color palette, consistent typography sizing, matching animation speeds. A technically correct video where every scene uses random different colors is an aesthetic failure.
 
-For premium, dynamic, research-teaser-style output, read `references/director-packet.md` before coding, then run `references/preflight-gates.md`. Use `references/cinematic-directing.md`, choose a scene architecture from `references/source-backed-patterns.md`, and apply `references/codegen-craft.md` while writing Manim code. Together they define the directing contract, stable scaffolds, semantic beats, protected overlays, attention handoffs, live dependency motion, source anchors, deterministic gates, implementation craft, and final hero landings.
+For premium, dynamic, research-teaser-style output, read `references/director-packet.md` before coding, then run `references/preflight-gates.md`. Use `references/cinematic-directing.md` with `references/attention-and-retention.md`, choose a scene architecture from `references/source-backed-patterns.md`, and apply `references/codegen-craft.md` while writing Manim code. For algorithm or data-structure content add `references/algorithm-choreography.md`; finish with `references/visual-polish.md` once attention, pacing, and hierarchy are solved. Together they define the directing contract, stable scaffolds, semantic beats, retention rhythm, protected overlays, attention handoffs, live dependency motion, logical motion, source anchors, deterministic gates, implementation craft, and final hero landings.
 
 ## Prerequisites
 
@@ -98,7 +100,7 @@ The Bash and PowerShell wrappers accept the same Manim/ffmpeg arguments. For Win
 |------|-------|--------|-----------|
 | **Concept explainer** | Topic/concept | Animated explanation with geometric intuition | `references/scene-planning.md` |
 | **Equation derivation** | Math expressions | Step-by-step animated proof | `references/equations.md` |
-| **Algorithm visualization** | Algorithm description | Step-by-step execution with data structures | `references/graphs-and-data.md` |
+| **Algorithm visualization** | Algorithm description | Step-by-step execution with data structures | `references/algorithm-choreography.md` |
 | **Data story** | Data/metrics | Animated charts, comparisons, counters | `references/graphs-and-data.md` |
 | **Architecture diagram** | System description | Components building up with connections | `references/mobjects.md` |
 | **Paper explainer** | Research paper or attached PDF | Source-grounded claim, method, evidence, visuals, and limitations animated | `references/paper-explainer.md` |
@@ -164,17 +166,21 @@ Keep generated files organized:
 | **Warm academic** | `#2D2B55` | `#FF6B6B` | `#FFD93D` | `#6BCB77` | Approachable |
 | **Neon tech** | `#0A0A0A` | `#00F5FF` | `#FF00FF` | `#39FF14` | Systems, architecture |
 | **Monochrome** | `#1A1A2E` | `#EAEAEA` | `#888888` | `#FFFFFF` | Minimalist |
+| **Colorblind-safe (Wong)** | `#1C1C1C` | `#56B4E9` | `#009E73` | `#E69F00` | Data-heavy, accessibility-first |
 
 ### Animation Speed
 
 | Context | run_time | self.wait() after |
 |---------|----------|-------------------|
-| Title/intro appear | 1.5s | 1.0s |
+| Opening hook reveal | 1.5s | 1.0s |
+| Routine derivation/loop step | 1.0-1.5s | 0.6-1.0s |
 | Key equation reveal | 2.0s | 2.0s |
 | Transform/morph | 1.5s | 1.5s |
 | Supporting label | 0.8s | 0.5s |
 | FadeOut cleanup | 0.5s | 0.3s |
 | "Aha moment" reveal | 2.5s | 3.0s |
+
+These are tiers, not a metronome: mark the few landing moments per scene and give them the slow tier; keep routine steps brisk (`references/attention-and-retention.md`).
 
 ### Typography Scale
 
@@ -216,6 +222,8 @@ Before any code, write `plan.md`. See `references/scene-planning.md` for the com
 
 ### Step 2: Code (script.py)
 
+Before writing an ambitious scene, skim `references/worked-example.md` once — a complete, render-verified exemplar whose shape (hook → driver → live numbers → sweep → breath → landing → sealed payoff) is the target for every number-heavy scene.
+
 Use one class per justified scene segment. Do not split every beat into a class. Prefer one continuous class when the same scaffold, symbols, or comparison should stay in memory; split only for a domain shift, hard reset, renderer/API reason, runtime isolation, or density failure with a state handoff. Every class should still be independently renderable.
 
 ```python
@@ -227,15 +235,21 @@ SECONDARY = "#83C167"
 ACCENT = "#FFFF00"
 MONO = "Noto Sans Mono"
 
-class Scene1_Introduction(Scene):
+class Scene1_Hook(Scene):
     def construct(self):
         self.camera.background_color = BG
-        title = Text("Why Does This Work?", font_size=48, color=PRIMARY, weight=BOLD, font=MONO)
-        self.add_subcaption("Why does this work?", duration=2)
-        self.play(Write(title), run_time=1.5)
-        self.wait(1.0)
-        self.play(FadeOut(title), run_time=0.5)
+        curve = FunctionGraph(lambda x: 0.2 * x**2, x_range=[-4, 4], color=PRIMARY)
+        dot = Dot(color=ACCENT).move_to(curve.get_start())
+        self.add_subcaption("Watch this point. Why does it speed up?", duration=3)
+        self.play(Create(curve), run_time=1.2)
+        self.play(MoveAlongPath(dot, curve), run_time=2.0, rate_func=rush_into)
+        question = Text("Why does it speed up?", font_size=36, color=ACCENT, font=MONO)
+        question.to_edge(UP, buff=0.5)
+        self.play(Write(question), run_time=1.0)
+        self.wait(1.5)
 ```
+
+Open with the object of study already doing its job, then pose the question as an overlay — never a bare title card that fades in and out (`references/attention-and-retention.md`).
 
 Key patterns:
 - **Subtitles** on every animation: `self.add_subcaption("text", duration=N)` or `subcaption="text"` on `self.play()`
@@ -319,6 +333,10 @@ Always iterate at `-ql`. Only render `-qh` for final output.
 | `references/preflight-gates.md` | Production-derived contract, prompt-preservation, source-anchor, direction-execution, assertion, visual-audit, and review gates |
 | `references/codegen-craft.md` | Prompt-derived implementation playbook: key-map morphs, lagged reveals, attention baton, contract pacing, groups, live drivers, protected lanes, source anchors |
 | `references/cinematic-directing.md` | Premium directing rules: semantic beats, camera grammar, memory rail, protected overlays, hero landing |
+| `references/attention-and-retention.md` | Quantified retention grammar mined from the 3Blue1Brown corpus: change cadence, attention thread, camera fusion, overlap dial, hook architecture, dead-air audit |
+| `references/algorithm-choreography.md` | Logical motion for algorithms/data structures: sync law, state→style contract, swap/compare/pointer idioms, traversal wavefronts, synced pseudocode panel, step traces |
+| `references/visual-polish.md` | Premium finish layer: glow, sheen, spotlight dimmer, micro-motion, organic entrances, data-as-style, semantic palette with state variants, polish budget |
+| `references/worked-example.md` | Complete render-verified exemplar scene (secant → derivative) with its mini director packet — the imitation target that composes hook, driver, live numbers, sweep, breath, landing, and sealed payoff |
 | `references/source-backed-patterns.md` | Source-backed scene architecture selector: derivative, simulation, pipeline, derivation, comparison, proof, dual-space, recursive/state-space, and 3D patterns |
 | `references/review-loop.md` | Model-assisted post-render feedback loop with direct video review and ffmpeg frame extraction fallback |
 | `references/rendering.md` | CLI reference, quality presets, ffmpeg, voiceover workflow, GIF export |
@@ -333,21 +351,13 @@ Always iterate at `-ql`. Only render `-qh` for final output.
 
 ## Creative Divergence (use only when user requests experimental/creative/unique output)
 
-If the user asks for creative, experimental, or unconventional explanatory approaches, select a strategy and reason through it BEFORE designing the animation.
+When the user asks for a fresh, experimental, or unconventional treatment, do not add effects — change ONE structural decision and follow it honestly through the normal pipeline. Pick a single move and commit:
 
-- **SCAMPER** — when the user wants a fresh take on a standard explanation
-- **Assumption Reversal** — when the user wants to challenge how something is typically taught
+- **Swap the representation.** Explain the concept in a different visual space than the standard one (number line → winding path, matrix → city grid, probability → falling balls). The standard representation exists for a reason, so the swap must reveal something it hides — name that something in `plan.md` before coding.
+- **Invert the reveal.** Start from the finished result and deconstruct backward to first principles. Strongest when the result is famous but the path to it is not.
+- **Eliminate the notation.** Explain purely through motion, color, and spatial relationships — formulas withheld until the final seal, or absent entirely. This forces every relationship to be shown rather than stated.
+- **Exaggerate one parameter.** Push a quantity to an absurd extreme (10x the learning rate, 1000x the sample size, dx = 2 instead of 0.001) and let the visible failure teach why the normal value matters.
+- **Impose a constraint.** One continuous shot with no scene cuts; a single hue plus one accent; every object derived from one seed shape. Constraints read as style and force inventive staging.
+- **Challenge the standard assumption.** List what is "standard" about how this topic is visualized (left-to-right, 2D, discrete steps), pick the most fundamental assumption, reverse it, and keep the reversal only if it reveals something the standard view hides.
 
-### SCAMPER Transformation
-Take a standard mathematical/technical visualization and transform it:
-- **Substitute**: replace the standard visual metaphor (number line → winding path, matrix → city grid)
-- **Combine**: merge two explanation approaches (algebraic + geometric simultaneously)
-- **Reverse**: derive backward — start from the result and deconstruct to axioms
-- **Modify**: exaggerate a parameter to show why it matters (10x the learning rate, 1000x the sample size)
-- **Eliminate**: remove all notation — explain purely through animation and spatial relationships
-
-### Assumption Reversal
-1. List what's "standard" about how this topic is visualized (left-to-right, 2D, discrete steps, formal notation)
-2. Pick the most fundamental assumption
-3. Reverse it (right-to-left derivation, 3D embedding of a 2D concept, continuous morphing instead of steps, zero notation)
-4. Explore what the reversal reveals that the standard approach hides
+Whatever the move: the retention rhythm, focal discipline, and honest-numbers rules still apply. Divergence changes the representation strategy, never the craft floor.

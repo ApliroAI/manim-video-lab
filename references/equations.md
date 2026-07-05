@@ -141,6 +141,34 @@ class DerivationScene(Scene):
         )
 ```
 
+## Alignment-Locked Derivation Stack
+
+Long derivations jitter when each row is centered independently — the equals signs wander and the viewer loses column continuity. Lock the stack: build every row with the relation symbol as its own token, arrange left-aligned, then align each row's `=` to the first row's `=`.
+
+```python
+rows = VGroup(
+    MathTex(r"ax^2 + bx + c", "=", "0"),
+    MathTex(r"x^2 + \tfrac{b}{a}x", "=", r"-\tfrac{c}{a}"),
+    MathTex(r"\left(x + \tfrac{b}{2a}\right)^2", "=", r"\tfrac{b^2 - 4ac}{4a^2}"),
+).arrange(DOWN, buff=0.55)
+
+for row in rows[1:]:
+    row.shift((rows[0][1].get_x() - row[1].get_x()) * RIGHT)  # lock the = column
+```
+
+Then run the dense-derivation loop on the locked stack: dim the previous row, carry conserved symbols with `TransformMatchingTex`, write only the new tokens, hold.
+
+```python
+self.play(Write(rows[0]))
+self.wait(1.0)
+for prev, new in zip(rows, rows[1:]):
+    self.play(prev.animate.set_opacity(0.3), run_time=0.25)
+    self.play(TransformMatchingTex(prev.copy(), new, transform_mismatches=True), run_time=1.2)
+    self.wait(0.8)  # read hold: commit -> hold -> next commit
+```
+
+The board never re-layouts; only opacity and the newest row change. This is the single biggest stability upgrade for algebra-heavy scenes.
+
 ## substrings_to_isolate for Complex Equations
 
 For dense equations where manually splitting into parts is impractical, use `substrings_to_isolate` to tell Manim which substrings to track as individual elements:

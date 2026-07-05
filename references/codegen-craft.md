@@ -11,6 +11,17 @@ Use this after `director-packet.md` and `preflight-gates.md` when writing `scrip
 - Use motion only when it reveals dependency, attention, or state change.
 - Use reviewable source anchors for required shots, objects, symbols, camera moves, and assertions.
 
+## Compute, Don't Fake
+
+The scenes that feel authoritative compute their contents from the real math or algorithm instead of hand-posing plausible values. The animation cannot lie because it runs the truth:
+
+- Run the actual algorithm in plain Python first, record a step trace (`("compare", i, j)`, `("swap", i, j)`, ...), then emit one `play` per trace event (`algorithm-choreography.md`).
+- Derive transformed positions, warped grids, and output values from the same function the scene claims to visualize — never eyeball them.
+- Let domain objects carry their real data (an array mobject owns its list; a matrix mobject owns its ndarray) so labels, readouts, and downstream steps derive from one source of truth.
+- If a number appears on screen, something in the code computed it.
+
+This also makes revision cheap: retiming or restyling never risks breaking correctness, because correctness lives in the data layer, not the choreography.
+
 ## Token-Safe Equation Morphs
 
 `TransformMatchingTex` only matches tokens it can see as separate submobjects. If a dense expression is built as one string, matching can silently degrade into pop/fade behavior.

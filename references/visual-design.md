@@ -77,7 +77,7 @@ MONO = "Noto Sans Mono"  # Docker-safe; define once at top of file
 
 title = Text("Fourier Series", font_size=48, color=PRIMARY, weight=BOLD, font=MONO)
 label = Text("n=1: (4/pi) sin(x)", font_size=20, color=BLUE, font=MONO)
-note = Text("Convergence at discontinuities", font_size=18, color=DIM, font=MONO)
+note = Text("Convergence at discontinuities", font_size=18, color=GREY_B, font=MONO)
 
 # Math — always use MathTex, not Text
 equation = MathTex(r"\nabla L = \frac{\partial L}{\partial w}")

@@ -176,6 +176,7 @@ PRIMARY = "#58C4DD"
 SECONDARY = "#83C167"
 ACCENT = "#FFFF00"
 HIGHLIGHT = "#FF6B6B"
+DIM = "#6E7681"            # de-emphasized structure: connectors, scaffold strokes
 MONO = "Noto Sans Mono"
 
 # Color meanings for THIS paper
@@ -212,7 +213,12 @@ For expert audiences, it can be useful to show the dimmed destination equation e
 
 ```python
 # Show equation dimmed first (full destination)
-eq = MathTex(r"Attention(Q,K,V) = softmax\left(\frac{QK^T}{\sqrt{d_k}}\right)V")
+# substrings_to_isolate is required — set_color_by_tex on an unisolated
+# single-string MathTex would color the WHOLE equation (see equations.md)
+eq = MathTex(
+    r"\text{Attention}(Q,K,V) = \text{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right)V",
+    substrings_to_isolate=["Q", "K", "V"],
+)
 eq.set_opacity(0.15)
 self.play(FadeIn(eq))
 
