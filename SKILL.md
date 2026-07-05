@@ -264,6 +264,8 @@ Key patterns:
 /path/to/manim-video/scripts/manim.sh -qh script.py Scene1_Introduction Scene2_CoreConcept  # production
 ```
 
+For updater/tracker-heavy scenes add `--disable_caching` — Manim CE's animation cache can hang such renders silently at ~0% CPU (`references/troubleshooting.md`).
+
 ### Step 4: Stitch
 
 ```bash
