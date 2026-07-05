@@ -162,6 +162,8 @@ self.play(x.animate.set_value(5.0), run_time=3.0, rate_func=linear)
 
 Use `add_updater` for cheap position/value changes. Use `always_redraw` when the shape itself must be rebuilt, such as an area, brace, secant group, or changing curve.
 
+Updaters constrain entrances too, not just exits: never `Transform`/`ReplacementTransform`/`FadeIn` INTO a mobject whose updater rebuilds it each frame — attach the updater after the entrance play completes (`troubleshooting.md`). Combined with freeze-before-formalizing, the rule is symmetric: updaters attach after a mobject's entrance and detach before its formalization or exit.
+
 ## Stable Numeric Inspectors
 
 Use persistent numeric objects in fixed slots. Do not rebuild an entire label or panel every frame when only the number changes.

@@ -161,6 +161,8 @@ mkdir -p outputs
 
 ## Render Workflow
 
+For updater/tracker-heavy scenes, prefer `--disable_caching` from the first draft render: Manim CE's animation cache can silently deadlock while hashing updater closures (render sits at ~0% CPU forever, no error), and disabling the cache either renders normally or surfaces the real exception immediately. See `troubleshooting.md`.
+
 1. Draft render all scenes at `-ql`
 2. Preview stills at key moments (`-s`)
 3. Fix and re-render only broken scenes

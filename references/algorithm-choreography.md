@@ -185,6 +185,15 @@ self.play(
 )
 ```
 
+For the *first* assignment (∞ label transforming into a number), attach the updater only **after** the entrance play — transforming into a mobject whose updater rebuilds it every frame crashes mid-interpolation (`troubleshooting.md`):
+
+```python
+tracker.set_value(first_dist)
+dist.set_value(first_dist)                     # static for the entrance
+self.play(pulse, ReplacementTransform(inf_label, dist), run_time=0.9)
+dist.add_updater(lambda m: m.set_value(tracker.get_value()))   # live from now on
+```
+
 **Structural rewiring (2-opt, rotations, re-parenting)**: morph old structure into new with `ReplacementTransform(old_edges, new_edges)` — the uncrossing/rebalancing *is* the logic — and transform the cost/metric readout in the same `play` so the number improves exactly as the structure changes.
 
 **Crowd dynamics (random walks, particles, agents)**: batch the per-destination moves and play them as parallel `LaggedStart`s so inflows stagger naturally:

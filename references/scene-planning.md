@@ -110,6 +110,8 @@ Default pacing: commit one semantic change, hold long enough to read it, then mo
 
 ## Duration Estimation
 
+Calibration: narrative beat estimates typically run 1.5-2x longer than the coded reality. After writing the beat graph, sanity-check by summing the actual planned `run_time` + `wait` values — if the target duration matters (voiceover sync, platform limits), budget from that sum, not from the prose estimates below.
+
 | Content | Duration |
 |---------|----------|
 | Cold-open hook (concrete instance doing its job) | 5-15s |

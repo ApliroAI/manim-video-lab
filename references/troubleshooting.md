@@ -102,6 +102,18 @@ self.play(mob.animate.shift(RIGHT))
 mob.resume_updating()
 ```
 
+**Render hangs at ~0% CPU, no error** (updater-heavy scenes): Manim CE's animation-caching layer can deadlock while hashing scenes with many updater/tracker closures — the process sits idle forever with a live `multiprocessing.resource_tracker` child and no traceback. Rerun with `--disable_caching`: it either completes normally or immediately surfaces the real exception that the cache path was masking. Diagnose with `docker stats` (0% CPU + stale partial files = stalled, not slow).
+
+**`ValueError: zip() argument ... is shorter` mid-Transform**: you played `Transform`/`ReplacementTransform`/`FadeIn` INTO a mobject whose updater rebuilds it every frame (e.g. a `DecimalNumber` with a `set_value` updater). The updater churns the target's submobjects while the transform holds interpolation pairs. Fix: attach the updater AFTER the entrance animation completes, or `suspend_updating()` during it:
+
+```python
+dist.set_value(new_val)                      # static value for the entrance
+self.play(ReplacementTransform(inf_label, dist))
+dist.add_updater(lambda m: m.set_value(tracker.get_value()))  # attach after
+```
+
+**`wait() has a duration of 0` error**: Manim CE rejects `self.wait(0)`. Guard variable holds: `if hold > 0: self.wait(hold)`.
+
 **Render-time Manim CE traps**:
 
 - Use `TransformMatchingTex(key_map=...)` only when the mapped terms are isolated as separate `MathTex` arguments, double-braced LaTeX parts, or `substrings_to_isolate` entries. If tokens are not isolated or structures are incompatible, use `FadeTransform`, `ReplacementTransform`, `TransformMatchingShapes`, or a manual grouped transform.

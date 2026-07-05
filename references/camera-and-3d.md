@@ -43,6 +43,12 @@ self.play(Restore(frame), run_time=1.5)
 
 Rules: zoom only when semantic density rises, clear frame updaters before `Restore`, and never leave the payoff trapped in a close-up.
 
+Avoid introducing new floating labels *while zoomed*. A zoomed region is dense by definition — that is why the camera went there — so a new tag usually crops at a frame edge or occludes the exact object being inspected. The highlight cue, the value change, and the subcaption already carry a zoomed beat; prefer them (anti-noise budget). If a zoom-time label is genuinely load-bearing:
+
+- Place it against the camera frame's current bounds, never `config.frame_width` (a placement that fits the wide shot crops in the zoomed shot): `label.set_x(self.camera.frame.get_center()[0])` plus a y offset into verified open space.
+- Keep it off the focus object's own line — occluding the thing being inspected is worse than no label.
+- Backstroke it (`label.set_stroke(BLACK, 4, background=True)`) against any edge it crosses.
+
 ### Follow Camera With Scale Compensation
 
 Aggressive zooms shrink stroke widths and markers into invisibility. Compensate from the frame height:
